@@ -3,6 +3,7 @@
 
 import { S } from "./strings.js";
 import { CSS } from "./ui-style.js";
+import { COLUMNS_3D_PROP } from "../vendor/atlaslab/doc.js";
 
 export const SR = { wkid: 102100, latestWkid: 3857 };
 export const state = { sdk: null, disabled: false, handle: null, fileName: null, openedLocked: false, baseline: null, leaving: false };
@@ -50,6 +51,19 @@ export async function layersFromOps(ops) {
   const ls = wm.layers.toArray(); wm.layers.removeAll();
   await Promise.allSettled(ls.map((l) => l.load()));
   return ls;
+}
+// Columns in 3D is kept in a saved spreadsheet layer as "atlasColumns3d" (5.0's property). A layer the SDK makes from that
+// JSON doesn't keep it, so the layer is tagged, and the tag written back whenever the map is read as JSON.
+/** Tag layers made from operational-layer JSON with that layer's Columns in 3D setting. */
+export function markLayers(layers, ops) {
+  for (const l of layers) { const op = ops.find((o) => o && o.id === l.id); if (op) l.__mmlsColumns3d = op[COLUMNS_3D_PROP] === true; }
+  return layers;
+}
+/** The map as web map JSON (map.toJSON()), with each spreadsheet layer's Columns in 3D setting put back. */
+export function mapJson(map) {
+  const j = map.toJSON();
+  for (const op of j.operationalLayers || []) { const l = map.findLayerById(op.id); if (l && l.__mmlsColumns3d) op[COLUMNS_3D_PROP] = true; }
+  return j;
 }
 /** Where a new layer goes: under MapMaker's sketch and notes layers. */
 export function insertIndex(map) { const i = map.layers.findIndex((l) => l.type === "graphics" || l.type === "map-notes"); return i < 0 ? map.layers.length : i; }

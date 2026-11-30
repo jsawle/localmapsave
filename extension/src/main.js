@@ -7,11 +7,12 @@
 
 import { EXT_VERSION, FORMAT_VERSION, SCENE_SYNC_VERSION, PREVIEW_ID, MAX_FILE_BYTES, graphicToSketch, buildAmap, readAmap, workFingerprint, fileNameFor } from "./format.js";
 import { CSV_VERSION } from "../vendor/atlaslab/csv.js";
+import { COLUMNS_VERSION } from "./scene-sync.js";
 import { WEBMAP_WRITER_VERSION } from "../vendor/atlaslab/doc.js";
 import { COUNTRIES_VERSION } from "../vendor/atlaslab/countries.js";
 import { S, t } from "./strings.js";
 import { ICONS } from "./ui-style.js";
-import { state, SR, host, root, $, toast, confirmBox, mapEl, view2d, loadSdk, waitForView, waitIdle, layersFromOps, insertIndex, extentOf, sleep, mapBox } from "./ctx.js";
+import { state, SR, host, root, $, toast, confirmBox, mapEl, view2d, loadSdk, waitForView, waitIdle, layersFromOps, insertIndex, extentOf, sleep, mapBox, mapJson as readMapJson, markLayers } from "./ctx.js";
 import { addCsvFile, editLayer, close as closePanel, panelOpen, repositionPanel, PANEL_VERSION } from "./data-panel.js";
 import { startHooks, atlasToolbar, HOOKS_VERSION } from "./hooks.js";
 import { startSceneSync } from "./scene-sync.js";
@@ -40,7 +41,7 @@ import { startSceneSync } from "./scene-sync.js";
   const sketchLayers = (map) => map.layers.filter((l) => l.type === "graphics" && l.title === SKETCH_TITLE && l.listMode !== "hide").toArray();
   const atlasSketchLayer = (map) => sketchLayers(map).find((l) => l.id !== HOLD_ID) || null;
   function currentWork(v) {
-    const mapJson = v.map.toJSON();
+    const mapJson = readMapJson(v.map);
     const graphics = sketchLayers(v.map).flatMap((l) => l.graphics.toArray());
     const sketches = graphics.map((g, i) => graphicToSketch(g.toJSON(), i)).filter(Boolean);
     const sk = atlasSketchLayer(v.map) || sketchLayers(v.map)[0];
@@ -167,7 +168,7 @@ import { startSceneSync } from "./scene-sync.js";
         try { map.basemap = await basemapFromJson(p.webmap.baseMap); } catch (e) { console.warn("[MapMaker Local Save] basemap not restored", e); }
       }
       // 3. Spreadsheet layers
-      for (const l of await layersFromOps(p.dataOps || [])) map.add(l, insertIndex(map));
+      for (const l of markLayers(await layersFromOps(p.dataOps || []), p.dataOps || [])) map.add(l, insertIndex(map));
       // 4. Layer order as saved (bottom first)
       const order = (p.order || []).filter((id) => map.layers.some((l) => l.id === id));
       order.forEach((id, i) => { const l = map.layers.find((x) => x.id === id); if (l) map.reorder(l, i); });
@@ -229,6 +230,7 @@ import { startSceneSync } from "./scene-sync.js";
       <tr><td>Add data panel</td><td>${PANEL_VERSION}</td></tr>
       <tr><td>Places in MapMaker's panels</td><td>${HOOKS_VERSION}</td></tr>
       <tr><td>Spreadsheet layers in 3D</td><td>${SCENE_SYNC_VERSION}</td></tr>
+      <tr><td>Columns in 3D (as AtlasLab 5.0)</td><td>${COLUMNS_VERSION}</td></tr>
       <tr><td>Map file reader (AtlasLab 5.0)</td><td>${WEBMAP_WRITER_VERSION}</td></tr>
       <tr><td>Spreadsheet import (AtlasLab 5.0)</td><td>${CSV_VERSION}</td></tr>
       <tr><td>Countries (AtlasLab 5.0)</td><td>${COUNTRIES_VERSION}</td></tr>

@@ -10,7 +10,7 @@
 import { sketchToOperationalLayers, readWebMap, dataDefToOperationalLayer, bookmarksToSpec, isLockedMap, LOCK_PROP,
   looksLikeWebMap, looksLikeWebScene, geometryKind, textFont, SKETCH_LAYER_PREFIX, DATA_LAYER_PREFIX } from "../vendor/atlaslab/doc.js";
 
-export const EXT_VERSION = "0.2.1";
+export const EXT_VERSION = "0.3.0";
 export const FORMAT_VERSION = "1.0";             // 1.0: web map with 5.0's sketch/spreadsheet layers + "_mm" exact sketches + "mapmakerSource"
 export const AUTHORING_APP = "MapMakerLocalSaveExtension";
 export const SOURCE_PROP = "mapmakerSource";     // { appid, webmap }: the MapMaker map the file was made from
@@ -278,7 +278,7 @@ export function workFingerprint(c) {
   return JSON.stringify([ops, bm, sk]);
 }
 // ---------------------------------------------------------------- spreadsheet layers in MapMaker's 3D view
-export const SCENE_SYNC_VERSION = "1.0";
+export const SCENE_SYNC_VERSION = "1.1";   // 1.1: Show as columns in 3D (Atlas 5.0's Columns in 3D)
 /**
  * A spreadsheet layer's operational-layer JSON made ready for MapMaker's 3D view: pie charts don't draw in 3D (as in
  * Atlas 5.0), so a pie chart layer becomes circles sized by the same total; everything else is unchanged.
@@ -306,7 +306,7 @@ export function opFor3d(op) {
  */
 export function opSignature(op) {
   const l = (op && op.featureCollection && op.featureCollection.layers && op.featureCollection.layers[0]) || {};
-  return JSON.stringify([op && op.title, l.layerDefinition && l.layerDefinition.drawingInfo, l.layerDefinition && l.layerDefinition.definitionExpression,
+  return JSON.stringify([op && op.title, op && op.atlasColumns3d === true, l.layerDefinition && l.layerDefinition.drawingInfo, l.layerDefinition && l.layerDefinition.definitionExpression,
     (l.featureSet && l.featureSet.features || []).length, JSON.stringify(l.featureSet || {}).length]);
 }
 

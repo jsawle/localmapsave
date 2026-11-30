@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "MapMaker Local Save (pilot)",
   "short_name": "MapMaker Save",
-  "version": "0.2.1",
+  "version": "0.3.0",
   "description": "Pilot: save National Geographic MapMaker maps to a file on this device, open them again, and add data from a CSV file.",
   "content_scripts": [
     {

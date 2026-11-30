@@ -1,8 +1,8 @@
 // node tests/format.test.mjs
 import assert from "node:assert/strict";
 import { opFor3d, opSignature, graphicToSketch, sketchesToOps, buildAmap, readAmap, cleanSymbol, workFingerprint, fileNameFor, isInternalOp, MM_FIELD, SOURCE_PROP } from "../src/format.js";
-import { readWebMap, dataDefToOperationalLayer, LOCK_PROP } from "../vendor/atlaslab/doc.js";
-import { readCsv, buildLayerData, pickAutoStyle, pickAutoFields, buildLayerDef } from "../vendor/atlaslab/csv.js";
+import { readWebMap, dataDefToOperationalLayer, operationalLayerToDataDef, LOCK_PROP, COLUMNS_3D_PROP } from "../vendor/atlaslab/doc.js";
+import { readCsv, buildLayerData, pickAutoStyle, pickAutoFields, buildLayerDef, columnScale, DATA_STYLES } from "../vendor/atlaslab/csv.js";
 
 let n = 0; const test = (name, fn) => { fn(); n++; console.log("ok -", name); };
 const SR = { wkid: 102100, latestWkid: 3857 };
@@ -129,5 +129,21 @@ test("3D copies: pie charts become sized circles; the signature ignores visibili
   assert.equal(pie.featureCollection.layers[0].layerDefinition.drawingInfo.renderer.type, "pieChart", "original unchanged");
   assert.equal(opSignature(pie), opSignature({ ...pie, visibility: false, opacity: 0.5 }));
   assert.notEqual(opSignature(pie), opSignature(c));
+});
+test("Show as columns in 3D survives save and open, and its columns are sized as in 5.0", () => {
+  const parsed = readCsv("Tree,Latitude,Longitude,Height,Species\nT1,51.507,-0.11,12,Oak\nT2,51.503,-0.105,20,Plane\nT3,51.512,-0.115,8,Oak\n", 1000);
+  const st = buildLayerData("trees.csv", parsed, parsed.latIdx, parsed.lonIdx);
+  st.symbolChoices = { shape: "esriSMSCircle", color: [0, 121, 193], size: 12, ramp: "blue" };
+  st.style = DATA_STYLES.find((x) => x.id === "categorical_size"); st.fieldChoices = pickAutoFields(st.style, st); st.columns3d = true;
+  const def = buildLayerDef(st, "trees1", "Trees");
+  assert.equal(def.columns3d, true);
+  const op = dataDefToOperationalLayer(def, true, 1);
+  assert.equal(op[COLUMNS_3D_PROP], true);
+  const file = JSON.parse(JSON.stringify(buildAmap({ mapJson: { ...mapJson, operationalLayers: [op] }, sketches: [] })));
+  const back = readAmap(file);
+  assert.equal(back.dataOps[0][COLUMNS_3D_PROP], true, "kept through the file");
+  const sc = columnScale(operationalLayerToDataDef(back.dataOps[0]));
+  assert.equal(sc.field, "Height"); assert.equal(sc.fromZero, true); assert.equal(sc.maxValue, 20); assert.ok(sc.maxHeight > 0 && sc.width > 0);
+  assert.notEqual(opSignature(op), opSignature({ ...op, [COLUMNS_3D_PROP]: false }), "turning columns on or off makes the 3D copy again");
 });
 console.log(n + " tests passed");
