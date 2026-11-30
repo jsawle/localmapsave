@@ -1,4 +1,4 @@
-# MapMaker Local Save — pilot browser extension (v0.2.1)
+# MapMaker Local Save — pilot browser extension (v0.3.0)
 
 A Chrome/Edge extension for a **small pilot with selected schools**. Its controls sit inside MapMaker's own interface:
 
@@ -74,6 +74,11 @@ v0.2, in MapMaker's wide toolbar (1900 px) and compact toolbar (1024 px):
 - point styles: pie columns, square purple 20 px markers
 v0.2.1: a pie chart layer and a labelled layer at 60% opacity added in 2D appear in 3D (circles for the pies), a layer
 hidden in 3D is hidden back in 2D, and a layer removed in 2D is gone from 3D.
+
+v0.3.0: a trees CSV styled Type & size with **Show as columns in 3D** ticked draws as coloured cylinders in 3D, their
+heights following the Height column. The setting is saved in the .amap file (`atlasColumns3d`, the property AtlasLab 5.0
+uses), Change style opens with the box ticked, and unticking it brings back flat points in 3D. Reopening a saved file
+with columns is covered by the automated tests (the file keeps the setting) but wasn't repeated live.
 Not tested in the live page: the native Save/Open windows (they were replaced by test stand-ins), managed Chromebooks,
 real classroom wifi.
 
@@ -82,6 +87,10 @@ real classroom wifi.
 - Spreadsheet layers show in MapMaker's 3D view (copied to its separate 3D map when switching, draped on the ground;
   visibility and opacity changed in 3D carry back to 2D). Pie charts don't draw in 3D, so there they show as circles
   sized by the pie total. Adding data, Change style, Save and Open work in 2D: in 3D they say "switch to 2D".
+- **Show as columns in 3D** is offered for point styles sized by a number (not pie charts or country areas). It is
+  ticked in the Add data panel in 2D and only changes the 3D view: each point becomes a cylinder, as tall as its number
+  (from zero, unless a value is below zero), coloured as in 2D, as thick as the Size slider. The heights are worked out
+  exactly as AtlasLab 5.0 does, so files open the same way in both.
 - The tiles and buttons depend on MapMaker's current panel markup. If it changes they may not appear, in which case
   the small fallback toolbar is the way in.
 - Switching maps with MapMaker's own **Open map** can't be intercepted, so unsaved work is lost without a warning.
@@ -97,11 +106,12 @@ real classroom wifi.
 
 | Part | Version |
 |---|---|
-| Extension | 0.2.1 |
+| Extension | 0.3.0 |
 | Map file format (.amap) | 1.0 |
-| Add data panel | 0.2 |
+| Add data panel | 0.3 |
 | Places in MapMaker's panels | 1.0 |
-| Spreadsheet layers in 3D | 1.0 |
+| Spreadsheet layers in 3D | 1.1 |
+| Columns in 3D (as AtlasLab 5.0) | 0.4 |
 | Map file reader (AtlasLab `lib/doc.js`) | 3.6 |
 | Spreadsheet import (AtlasLab `lib/csv.js`) | 3.7 |
 | Countries (AtlasLab `lib/countries.js`) | 1.0 |
