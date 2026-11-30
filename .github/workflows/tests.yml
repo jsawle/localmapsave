@@ -19,4 +19,6 @@ jobs:
         run: node atlas/tests/run.mjs
       - name: Class map review checks
         run: node class-marking/tools/test.mjs
+      - name: Local save extension (pilot) format tests
+        run: node extension/tests/format.test.mjs
       # Atlas 5.0 (formerly atlas-sketch/) has its own tests in jsawle/AtlasLab.
