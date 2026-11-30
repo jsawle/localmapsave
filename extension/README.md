@@ -1,18 +1,23 @@
-# MapMaker Local Save — pilot browser extension (v0.1.0)
+# MapMaker Local Save — pilot browser extension (v0.2.0)
 
-A Chrome/Edge extension for a **small pilot with selected schools**. While National Geographic MapMaker is open, it adds a
-small toolbar at the bottom of the map:
+A Chrome/Edge extension for a **small pilot with selected schools**. Its controls sit inside MapMaker's own interface:
 
-- **Open**: reopen a map saved on this device (`.amap`)
-- **Save / Save as…**: save the whole map to a file on this device (school network drive, Google Drive folder, etc.)
-- **Add data**: add a CSV file of the class's own data (up to 1,000 rows), styled with a live preview
-- **⋯ › Save a locked copy…**: for a teacher sharing a class map, or a student handing in finished work. Save on a
-  locked map always makes the student's own copy.
-- **⋯ › About**: versions and credit
+- **MapMaker's Save panel** (the toolbar's Save, or More tools › Save on smaller screens): two more tiles next to
+  Screenshot and Save map. **Save to device** saves the whole map to a file (school network drive, Google Drive folder,
+  etc.), writing back to the same file once one is open. **Open from device** reopens a saved `.amap`. Under them:
+  "Saving to …" with **Save a copy…**, the pilot version, and **About**.
+- **MapMaker's Add layer window**: a **My data (CSV)** button in its header. Add data is AtlasLab 5.0's panel: style cards
+  (Locations, By type, By size, Colour & size, Type & size, Pie charts), the columns each style uses, pie columns, shape,
+  colour, colour ramps (and reversing them), size, labels, swapping latitude and longitude, and rows placed **by
+  country** as a point or the country's outline (By number shading for areas). Up to 1,000 rows, with a live preview.
+  The panel sits to the left of the map rather than covering it, so the preview stays in view.
+- **MapMaker's Map layers panel**: layers added from a spreadsheet get a **Change style** action (palette icon), which
+  reopens the same panel with the layer's current style.
 
 Students can also drag a CSV or an `.amap` file onto the map.
 
-Nothing is sent anywhere by the extension. Files are read and saved on the device. No account is needed.
+Nothing is sent anywhere by the extension. Files are read and saved on the device. No account is needed. (Placing rows by
+country fetches country outlines from Esri's World Countries layer.)
 
 The purpose is to see whether local save and add-your-own-data get used across several lessons, so the evidence can
 decide whether to build them into the Atlas Instant App itself.
@@ -23,7 +28,7 @@ decide whether to build them into the Atlas Instant App itself.
 1. Unzip the folder.
 2. Open `chrome://extensions` (Edge: `edge://extensions`) and turn on **Developer mode**.
 3. Click **Load unpacked** and choose the unzipped folder (the one containing `manifest.json`).
-4. Open MapMaker. The toolbar appears at the bottom of the map.
+4. Open MapMaker. The new tiles are in MapMaker's Save panel, and My data (CSV) is in Add layer.
 
 **Managed Chromebooks (students)**
 Developer mode and unpacked extensions are normally blocked on managed Chromebooks, so the district's Google Workspace
@@ -42,26 +47,39 @@ listed in `src/main.js` (`ALLOWED_APPIDS`). It does nothing on other Atlas apps,
   documented property). It reaches the ArcGIS SDK classes (WebMap, Graphic, GraphicsLayer) through MapMaker's own module
   loader (`window.require`). **That loader is internal to Atlas and undocumented.** If an Atlas update removes it,
   the extension turns its buttons off and says so. It does not break MapMaker.
+- **Where the controls go** (`src/hooks.js`): MapMaker's Save panel is rebuilt each time it opens, so the tiles are added
+  whenever it appears (they copy MapMaker's own tile markup). The Add layer window is a Calcite dialog, and the button goes
+  in its documented `header-actions-end` slot. Map layers is the SDK's `<arcgis-layer-list>`, and Change style is added
+  through its documented `listItemCreatedFunction` (MapMaker's own function still runs first). If MapMaker's toolbar
+  isn't found at all, a small toolbar of the extension's own appears at the top left of the map instead.
 - **Save** writes MapMaker's own web map (`map.toJSON()`) plus the sketches, as a standard web map (Web Map
-  Specification). It uses the same layer format as AtlasLab 5.0 (`vendor/atlaslab/doc.js` and `csv.js` are 5.0's own
-  code), so a file opens in Atlas 5.0, and a 5.0 file opens here. Each sketch also keeps its exact MapMaker symbol and
-  pop-up (`_mm`), so it reopens in MapMaker exactly as drawn.
+  Specification). It uses the same layer format as AtlasLab 5.0 (`vendor/atlaslab/` is 5.0's own code), so a file opens
+  in Atlas 5.0, and a 5.0 file opens here. Each sketch also keeps its exact MapMaker symbol and pop-up (`_mm`), so it
+  reopens in MapMaker exactly as drawn. Maps locked in Atlas 5.0 are never saved over (Save makes a copy). The extension
+  itself doesn't make locked copies.
 - **Open** reloads MapMaker on the map the file came from (`mapmakerSource.webmap`). It then puts back the
   student's changes: layers added or removed, visibility, opacity, basemap, CSV layers, sketches, bookmarks and view.
   Reopened sketches go into MapMaker's own sketch layer, so MapMaker's Sketch tools can select and edit them.
 
 ## Tested on live MapMaker (30 Nov 2026)
 
-Save → Open round trip on the Biomes map. Checked: hidden layer, CSV layer with style and labels, sketches (point,
-MapMaker vector pin with pop-up, text) and view. Sketches editable again with MapMaker's Sketch tool. CSV drag and
-drop with live preview and zoom to the data. Locked copy: opening it shows a note, and Save makes a new file instead of
-overwriting.
+v0.1: Save → Open round trip on the Biomes map. Checked: hidden layer, CSV layer, sketches (point, MapMaker vector pin
+with pop-up, text) and view. Sketches editable again with MapMaker's Sketch tool.
+v0.2, in MapMaker's wide toolbar (1900 px) and compact toolbar (1024 px):
+- the tiles in the Save panel and the "Saving to … · Save a copy…" line
+- My data (CSV) in Add layer
+- a country CSV placed as points, then as outlines shaded By number with the Greens ramp and labels
+- the layer added, then Change style from Map layers (style read back exactly), reversed Oranges applied in place
+- saved and reopened with that style intact
+- point styles: pie columns, square purple 20 px markers
 Not tested in the live page: the native Save/Open windows (they were replaced by test stand-ins), managed Chromebooks,
 real classroom wifi.
 
 ## Known limits
 
 - 2D only. In MapMaker's 3D mode the buttons say "switch to 2D".
+- The tiles and buttons depend on MapMaker's current panel markup. If it changes they may not appear, in which case
+  the small fallback toolbar is the way in.
 - Switching maps with MapMaker's own **Open map** can't be intercepted, so unsaved work is lost without a warning.
   Closing or reloading the tab does warn.
 - Opening a file reloads the page (a second or two).
@@ -75,10 +93,13 @@ real classroom wifi.
 
 | Part | Version |
 |---|---|
-| Extension | 0.1.0 |
+| Extension | 0.2.0 |
 | Map file format (.amap) | 1.0 |
+| Add data panel | 0.2 |
+| Places in MapMaker's panels | 1.0 |
 | Map file reader (AtlasLab `lib/doc.js`) | 3.6 |
 | Spreadsheet import (AtlasLab `lib/csv.js`) | 3.7 |
+| Countries (AtlasLab `lib/countries.js`) | 1.0 |
 
 Bump the extension version (manifest.json and `EXT_VERSION` in `src/format.js`) on every release, and the format
 version whenever the file layout changes.
