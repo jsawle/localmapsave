@@ -10,7 +10,7 @@
 import { sketchToOperationalLayers, readWebMap, dataDefToOperationalLayer, bookmarksToSpec, isLockedMap, LOCK_PROP,
   looksLikeWebMap, looksLikeWebScene, geometryKind, textFont, SKETCH_LAYER_PREFIX, DATA_LAYER_PREFIX } from "../vendor/atlaslab/doc.js";
 
-export const EXT_VERSION = "0.1.0";
+export const EXT_VERSION = "0.2.0";
 export const FORMAT_VERSION = "1.0";             // 1.0: web map with 5.0's sketch/spreadsheet layers + "_mm" exact sketches + "mapmakerSource"
 export const AUTHORING_APP = "MapMakerLocalSaveExtension";
 export const SOURCE_PROP = "mapmakerSource";     // { appid, webmap }: the MapMaker map the file was made from

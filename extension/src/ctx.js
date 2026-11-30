@@ -1,0 +1,114 @@
+// Shared state and helpers: MapMaker's live map, the ArcGIS SDK classes reached through MapMaker's own module loader,
+// building layers from web map JSON, and the extension's shadow-root UI (messages and dialogs).
+
+import { S } from "./strings.js";
+import { CSS } from "./ui-style.js";
+
+export const SR = { wkid: 102100, latestWkid: 3857 };
+export const state = { sdk: null, disabled: false, handle: null, fileName: null, openedLocked: false, baseline: null, leaving: false };
+
+// ---------------------------------------------------------------- MapMaker's map and the SDK
+export const mapEl = () => document.querySelector("arcgis-map");
+/** MapMaker's 2D map view, or null (not ready, or MapMaker is in 3D). */
+export function view2d() {
+  const el = mapEl(); const v = el && el.view;
+  if (!v || v.type !== "2d" || !v.map) return null;
+  if (el.offsetParent === null && el.getClientRects().length === 0) return null;
+  return v;
+}
+export const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+export function loadSdk() {
+  return new Promise((ok, fail) => {
+    if (typeof window.require !== "function") { fail(new Error("MapMaker has no module loader")); return; }
+    const timer = setTimeout(() => fail(new Error("module loader timed out")), 10000);
+    try {
+      window.require(["esri/WebMap", "esri/Graphic", "esri/layers/GraphicsLayer", "esri/core/reactiveUtils"], (WebMap, Graphic, GraphicsLayer, reactiveUtils) => {
+        clearTimeout(timer);
+        if (!WebMap || !Graphic || !GraphicsLayer || !reactiveUtils || typeof WebMap.fromJSON !== "function") fail(new Error("a module is missing"));
+        else ok({ WebMap, Graphic, GraphicsLayer, reactiveUtils });
+      });
+    } catch (e) { clearTimeout(timer); fail(e); }
+  });
+}
+export async function waitForView(timeoutMs) {
+  const end = Date.now() + (timeoutMs || 60000);
+  while (Date.now() < end) {
+    const el = mapEl(); const v = el && el.view;
+    if (v && v.ready && v.map) { try { await v.map.load(); } catch (e) { /* MapMaker shows its own error */ } return v; }
+    await sleep(300);
+  }
+  return null;
+}
+export async function waitIdle(v, ms) {
+  try { await Promise.race([state.sdk.reactiveUtils.whenOnce(() => !v.updating), sleep(ms || 15000)]); } catch (e) { /* carry on */ }
+}
+/** Layers made from web map operational-layer JSON by the SDK's own web map reader (renderers, labels, pop-ups). */
+export async function layersFromOps(ops) {
+  if (!ops.length) return [];
+  const wm = state.sdk.WebMap.fromJSON({ operationalLayers: ops, baseMap: { baseMapLayers: [], title: "none" }, spatialReference: SR, version: "2.31" });
+  await wm.load();
+  const ls = wm.layers.toArray(); wm.layers.removeAll();
+  await Promise.allSettled(ls.map((l) => l.load()));
+  return ls;
+}
+/** Where a new layer goes: under MapMaker's sketch and notes layers. */
+export function insertIndex(map) { const i = map.layers.findIndex((l) => l.type === "graphics" || l.type === "map-notes"); return i < 0 ? map.layers.length : i; }
+/** An extent the SDK accepts (MapMaker's module loader has no Extent class, and goTo ignores a plain-object extent). */
+export function extentOf(v, e) {
+  const wkid = e.spatialReference && e.spatialReference.wkid;
+  if (wkid && wkid !== 102100 && wkid !== 3857) return null;
+  const Extent = v.extent.constructor;
+  return new Extent({ xmin: e.xmin, ymin: e.ymin, xmax: e.xmax, ymax: e.ymax, spatialReference: v.spatialReference });
+}
+/** Frame features (points or areas, Web Mercator) in the view. */
+export function zoomToFeatures(v, feats, animate) {
+  let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
+  const add = (x, y) => { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; };
+  for (const f of feats) { const g = f.geometry || {}; if (g.rings) for (const r of g.rings) for (const p of r) add(p[0], p[1]); else if (Number.isFinite(g.x)) add(g.x, g.y); }
+  if (!Number.isFinite(x0)) return;
+  const opts = { animate: animate !== false };
+  if (x1 - x0 < 1 && y1 - y0 < 1) { v.goTo({ center: { type: "point", x: x0, y: y0, spatialReference: SR }, zoom: 12 }, opts).catch(() => {}); return; }
+  const dx = (x1 - x0) * 0.12 || 500, dy = (y1 - y0) * 0.12 || 500;
+  const ex = extentOf(v, { xmin: x0 - dx, xmax: x1 + dx, ymin: y0 - dy, ymax: y1 + dy, spatialReference: SR });
+  if (ex) v.goTo(ex, opts).catch(() => {});
+}
+
+// ---------------------------------------------------------------- the extension's own UI (a shadow root)
+export const host = document.createElement("div");
+host.id = "mm-localsave-host";
+export const root = host.attachShadow({ mode: "open" });
+root.innerHTML = `<style>${CSS}</style>
+  <div class="toast" role="status" aria-live="polite"></div>
+  <div class="alert" role="alert" aria-live="assertive"></div>
+  <div class="drop" hidden><div>${S.dropHint}</div></div>
+  <dialog class="confirm" aria-labelledby="cfH"><h2 id="cfH"></h2><p class="cfB"></p>
+    <div class="actions"><button type="button" class="secondary" value="no"></button><button type="button" class="primary" value="yes"></button></div></dialog>`;
+export const $ = (sel) => root.querySelector(sel);
+
+let toastTimer = 0;
+/** A short message: in a polite live region, or an assertive one for problems. */
+export function toast(msg, isError) {
+  const el = isError ? $(".alert") : $(".toast"), other = isError ? $(".toast") : $(".alert");
+  other.textContent = ""; other.classList.remove("show");
+  el.textContent = msg; el.classList.add("show");
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => { el.classList.remove("show"); el.textContent = ""; }, isError ? 9000 : 5000);
+}
+export function confirmBox(heading, body, yes, no) {
+  const d = $(".confirm");
+  d.querySelector("h2").textContent = heading; d.querySelector(".cfB").textContent = body;
+  const [bNo, bYes] = d.querySelectorAll("button"); bNo.textContent = no; bYes.textContent = yes;
+  return new Promise((ok) => {
+    const done = (v) => { d.close(); bNo.onclick = bYes.onclick = null; d.oncancel = null; ok(v); };
+    bNo.onclick = () => done(false); bYes.onclick = () => done(true); d.oncancel = (e) => { e.preventDefault(); done(false); };
+    d.showModal(); bNo.focus();
+  });
+}
+/** Where messages and the Add data panel go: the map's area, clear of MapMaker's bottom toolbar. */
+export function mapBox() {
+  const el = mapEl(); const r = el && el.getBoundingClientRect();
+  if (!r || !r.width) return null;
+  const tb = document.querySelector("#main-content > .toolbar");
+  const tbr = tb && tb.getBoundingClientRect();
+  const bottom = tbr && tbr.height && tbr.top > r.top + 100 ? Math.min(r.bottom, tbr.top) : r.bottom;
+  return { left: r.left, top: r.top, right: r.right, bottom, width: r.width };
+}
