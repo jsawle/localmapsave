@@ -5,7 +5,7 @@
 // Its controls live inside MapMaker's own panels (hooks.js): Save to device and Open from device in MapMaker's Save
 // panel, My data (CSV) in MapMaker's Add layer window, Change style in Map layers. Files can also be dropped on the map.
 
-import { EXT_VERSION, FORMAT_VERSION, PREVIEW_ID, MAX_FILE_BYTES, graphicToSketch, buildAmap, readAmap, workFingerprint, fileNameFor } from "./format.js";
+import { EXT_VERSION, FORMAT_VERSION, SCENE_SYNC_VERSION, PREVIEW_ID, MAX_FILE_BYTES, graphicToSketch, buildAmap, readAmap, workFingerprint, fileNameFor } from "./format.js";
 import { CSV_VERSION } from "../vendor/atlaslab/csv.js";
 import { WEBMAP_WRITER_VERSION } from "../vendor/atlaslab/doc.js";
 import { COUNTRIES_VERSION } from "../vendor/atlaslab/countries.js";
@@ -14,6 +14,7 @@ import { ICONS } from "./ui-style.js";
 import { state, SR, host, root, $, toast, confirmBox, mapEl, view2d, loadSdk, waitForView, waitIdle, layersFromOps, insertIndex, extentOf, sleep, mapBox } from "./ctx.js";
 import { addCsvFile, editLayer, close as closePanel, panelOpen, repositionPanel, PANEL_VERSION } from "./data-panel.js";
 import { startHooks, atlasToolbar, HOOKS_VERSION } from "./hooks.js";
+import { startSceneSync } from "./scene-sync.js";
 
 (function () {
   if (window.__mmLocalSave) return;
@@ -227,6 +228,7 @@ import { startHooks, atlasToolbar, HOOKS_VERSION } from "./hooks.js";
       <tr><td>Map file format (.amap)</td><td>${FORMAT_VERSION} (web map; opens in Atlas 5.0)</td></tr>
       <tr><td>Add data panel</td><td>${PANEL_VERSION}</td></tr>
       <tr><td>Places in MapMaker's panels</td><td>${HOOKS_VERSION}</td></tr>
+      <tr><td>Spreadsheet layers in 3D</td><td>${SCENE_SYNC_VERSION}</td></tr>
       <tr><td>Map file reader (AtlasLab 5.0)</td><td>${WEBMAP_WRITER_VERSION}</td></tr>
       <tr><td>Spreadsheet import (AtlasLab 5.0)</td><td>${CSV_VERSION}</td></tr>
       <tr><td>Countries (AtlasLab 5.0)</td><td>${COUNTRIES_VERSION}</td></tr>
@@ -290,6 +292,7 @@ import { startHooks, atlasToolbar, HOOKS_VERSION } from "./hooks.js";
     for (let i = 0; i < 20 && !atlasToolbar(); i++) await sleep(250);
     if (atlasToolbar()) hooks = startHooks({ save: () => save(false), saveCopy: () => save(true), open: chooseFileToOpen, addCsv: chooseCsv, about: showAbout, changeStyle: editLayer, version: EXT_VERSION });
     else bar.hidden = false;
+    startSceneSync();
     new ResizeObserver(place).observe(mapEl());
     place();
     const opened = await applyPending();

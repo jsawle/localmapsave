@@ -1,6 +1,6 @@
 // node tests/format.test.mjs
 import assert from "node:assert/strict";
-import { graphicToSketch, sketchesToOps, buildAmap, readAmap, cleanSymbol, workFingerprint, fileNameFor, isInternalOp, MM_FIELD, SOURCE_PROP } from "../src/format.js";
+import { opFor3d, opSignature, graphicToSketch, sketchesToOps, buildAmap, readAmap, cleanSymbol, workFingerprint, fileNameFor, isInternalOp, MM_FIELD, SOURCE_PROP } from "../src/format.js";
 import { readWebMap, dataDefToOperationalLayer, LOCK_PROP } from "../vendor/atlaslab/doc.js";
 import { readCsv, buildLayerData, pickAutoStyle, pickAutoFields, buildLayerDef } from "../vendor/atlaslab/csv.js";
 
@@ -118,5 +118,16 @@ test("fingerprint ignores the view but sees sketches; file names", () => {
   assert.notEqual(a, b); assert.equal(a, workFingerprint({ mapJson, sketches: [] }));
   assert.equal(fileNameFor("Biomes: my map?"), "Biomes my map.amap"); assert.equal(fileNameFor("x.amap", true), "x_locked.amap"); assert.equal(fileNameFor("Biomes_locked.amap"), "Biomes.amap");
   assert.equal(isInternalOp(mapJson.operationalLayers[1]), true); assert.equal(isInternalOp(mapJson.operationalLayers[0]), false);
+});
+test("3D copies: pie charts become sized circles; the signature ignores visibility", () => {
+  const pie = { id: "__data_p", title: "Litter", visibility: true, featureCollection: { layers: [{ layerDefinition: { drawingInfo: { renderer: { type: "pieChart", size: 24,
+    attributes: [{ field: "Plastic", color: [10, 20, 30, 255] }], visualVariables: [{ type: "sizeInfo", field: "_pieTotal", minSize: 14, maxSize: 48 }] } } },
+    featureSet: { features: [{ attributes: { Plastic: 3 }, geometry: { x: 0, y: 0 } }] } }] } };
+  const c = opFor3d(pie), r = c.featureCollection.layers[0].layerDefinition.drawingInfo.renderer;
+  assert.equal(r.type, "simple"); assert.equal(r.symbol.size, 12); assert.deepEqual(r.symbol.color.slice(0, 3), [10, 20, 30]);
+  assert.equal(r.visualVariables[0].field, "_pieTotal");
+  assert.equal(pie.featureCollection.layers[0].layerDefinition.drawingInfo.renderer.type, "pieChart", "original unchanged");
+  assert.equal(opSignature(pie), opSignature({ ...pie, visibility: false, opacity: 0.5 }));
+  assert.notEqual(opSignature(pie), opSignature(c));
 });
 console.log(n + " tests passed");

@@ -10,7 +10,7 @@
 import { sketchToOperationalLayers, readWebMap, dataDefToOperationalLayer, bookmarksToSpec, isLockedMap, LOCK_PROP,
   looksLikeWebMap, looksLikeWebScene, geometryKind, textFont, SKETCH_LAYER_PREFIX, DATA_LAYER_PREFIX } from "../vendor/atlaslab/doc.js";
 
-export const EXT_VERSION = "0.2.0";
+export const EXT_VERSION = "0.2.1";
 export const FORMAT_VERSION = "1.0";             // 1.0: web map with 5.0's sketch/spreadsheet layers + "_mm" exact sketches + "mapmakerSource"
 export const AUTHORING_APP = "MapMakerLocalSaveExtension";
 export const SOURCE_PROP = "mapmakerSource";     // { appid, webmap }: the MapMaker map the file was made from
@@ -277,6 +277,39 @@ export function workFingerprint(c) {
   const sk = (c.sketches || []).filter(Boolean).map((s) => JSON.stringify([s.geometry, s.mm]));
   return JSON.stringify([ops, bm, sk]);
 }
+// ---------------------------------------------------------------- spreadsheet layers in MapMaker's 3D view
+export const SCENE_SYNC_VERSION = "1.0";
+/**
+ * A spreadsheet layer's operational-layer JSON made ready for MapMaker's 3D view: pie charts don't draw in 3D (as in
+ * Atlas 5.0), so a pie chart layer becomes circles sized by the same total; everything else is unchanged.
+ * @param {object} op the layer as the 2D map saves it (a feature collection)
+ * @returns {object} a copy
+ */
+export function opFor3d(op) {
+  const c = JSON.parse(JSON.stringify(op));
+  const ld = c.featureCollection && c.featureCollection.layers && c.featureCollection.layers[0] && c.featureCollection.layers[0].layerDefinition;
+  const r = ld && ld.drawingInfo && ld.drawingInfo.renderer;
+  if (r && r.type === "pieChart") {
+    const first = (r.attributes || [])[0];
+    const color = first && Array.isArray(first.color) ? first.color : [0, 122, 194, 255];
+    ld.drawingInfo.renderer = { type: "simple",
+      symbol: { type: "esriSMS", style: "esriSMSCircle", color: [color[0], color[1], color[2], 204], size: Math.round((r.size || 24) / 2), outline: { color: [255, 255, 255, 255], width: 1 } },
+      visualVariables: (r.visualVariables || []).filter((v) => v && v.type === "sizeInfo") };
+  }
+  return c;
+}
+/**
+ * What a spreadsheet layer looks like, for telling whether its 3D copy needs making again: title, style and features
+ * (not visibility or opacity, which are copied across directly).
+ * @param {object} op
+ * @returns {string}
+ */
+export function opSignature(op) {
+  const l = (op && op.featureCollection && op.featureCollection.layers && op.featureCollection.layers[0]) || {};
+  return JSON.stringify([op && op.title, l.layerDefinition && l.layerDefinition.drawingInfo, l.layerDefinition && l.layerDefinition.definitionExpression,
+    (l.featureSet && l.featureSet.features || []).length, JSON.stringify(l.featureSet || {}).length]);
+}
+
 /** A file name from a map title: letters, digits, spaces, dashes and underscores only. */
 export function fileNameFor(title, locked) {
   const base = String(title || "My map").replace(/\.(amap|json)$/i, "").replace(/_locked$/i, "").replace(/[^\p{L}\p{N} _-]+/gu, " ").replace(/\s+/g, " ").trim().slice(0, 80) || "My map";
