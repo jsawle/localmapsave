@@ -1,0 +1,19 @@
+{
+  "name": "mapmaker-localsave-extension",
+  "version": "0.1.0",
+  "description": "",
+  "directories": {
+    "test": "tests"
+  },
+  "scripts": {
+    "build": "node build.mjs",
+    "test": "node tests/format.test.mjs"
+  },
+  "author": "",
+  "license": "ISC",
+  "devDependencies": {
+    "esbuild": "^0.25.12"
+  },
+  "type": "module",
+  "private": true
+}

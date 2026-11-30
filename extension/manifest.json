@@ -1,0 +1,17 @@
+{
+  "manifest_version": 3,
+  "name": "MapMaker Local Save (pilot)",
+  "short_name": "MapMaker Save",
+  "version": "0.1.0",
+  "description": "Pilot: save National Geographic MapMaker maps to a file on this device, open them again, and add data from a CSV file.",
+  "content_scripts": [
+    {
+      "matches": ["https://www.arcgis.com/apps/instant/atlas/*"],
+      "js": ["dist/mapmaker-localsave.js"],
+      "world": "MAIN",
+      "run_at": "document_idle"
+    }
+  ],
+  "icons": { "16": "icons/icon16.png", "48": "icons/icon48.png", "128": "icons/icon128.png" },
+  "minimum_chrome_version": "111"
+}
