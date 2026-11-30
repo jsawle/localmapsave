@@ -63,7 +63,7 @@ import { startHooks, atlasToolbar, HOOKS_VERSION } from "./hooks.js";
     const item = v.map.portalItem;
     const wm = buildAmap({ ...work, sketchTitle: "Sketch", extent: v.extent.toJSON(), scale: v.scale, rotation: v.rotation, appid, webmap: item && item.id });
     const text = JSON.stringify(wm);
-    const title = state.fileName || (item && item.title) || document.title;
+    const title = state.fileName || (item && item.title) || "My map";
     try {
       if (!copy && state.handle) {
         if (state.handle.requestPermission && (await state.handle.requestPermission({ mode: "readwrite" })) !== "granted") return;

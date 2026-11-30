@@ -20,8 +20,10 @@ const LIGHT_CSS = `
 .mmls-info button{font:inherit;color:#00619b;background:none;border:none;padding:2px 4px;cursor:pointer;text-decoration:underline}
 .mmls-info button:focus-visible,.export-type-option.mmls-tile:focus-visible{outline:2px solid #007ac2;outline-offset:2px}`;
 
-/** Something that can read the panels: true when MapMaker's own toolbar is on the page. */
-export const atlasToolbar = () => document.querySelector("#main-content > .toolbar #MorePanel");
+/** MapMaker's own toolbar, in either of its layouts, or null. */
+// The wide toolbar has a Save button (#MorePanel); the compact one (#toolbar-mobile) has Save under More tools. Both open
+// the same Save panel, so either counts.
+export const atlasToolbar = () => document.querySelector("#main-content > .toolbar #MorePanel, #main-content > .toolbar #toolbar-mobile");
 
 /**
  * Watch the page and add the extension's controls to MapMaker's panels whenever they appear.
