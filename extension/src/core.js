@@ -5,7 +5,7 @@
 
 import { DATA_LAYER_PREFIX } from "../vendor/atlaslab/doc.js";
 
-export const EXT_VERSION = "0.6.0";
+export const EXT_VERSION = "0.7.0";
 export const PREVIEW_ID = DATA_LAYER_PREFIX + "preview";
 // Limits on what a student can add, so a large file can't stall a school laptop.
 export const MAX_CSV_BYTES = 10 * 1024 * 1024;   // 10 MB
@@ -85,3 +85,19 @@ export function isCodeLike(values) {
   const nums = (values || []).map(Number);
   return nums.length > 0 && nums.length <= 20 && nums.every((v) => Number.isInteger(v));
 }
+
+/**
+ * The example file Add data offers (0.7.0): a made-up litter survey at eight places on the National Mall, Washington, DC.
+ * Made in the page and saved by the browser: nothing is downloaded from the internet.
+ */
+export const EXAMPLE_CSV = [
+  "Site,Latitude,Longitude,Surface,Plastic bottles,Cans,Fast food wrappers,Cigarette butts",
+  "Lincoln Memorial steps,38.8893,-77.0502,Steps,6,2,4,11",
+  "Reflecting Pool west,38.8894,-77.0452,Path,3,1,2,7",
+  "World War II Memorial,38.8894,-77.0405,Path,4,3,5,9",
+  "Washington Monument,38.8895,-77.0353,Grass,9,4,7,14",
+  "Smithsonian Castle,38.8888,-77.0260,Path,5,2,6,8",
+  "Natural History Museum,38.8913,-77.0261,Steps,8,5,9,6",
+  "National Gallery of Art,38.8913,-77.0200,Grass,2,1,3,4",
+  "Capitol Reflecting Pool,38.8899,-77.0130,Path,7,3,8,12"
+].join("\r\n") + "\r\n";

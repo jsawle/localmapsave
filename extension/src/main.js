@@ -16,7 +16,7 @@ import { DATA_LAYER_PREFIX } from "../vendor/atlaslab/doc.js";
 import { S } from "./strings.js";
 import { ICONS } from "./ui-style.js";
 import { state, host, root, $, toast, mapEl, activeView, loadSdk, waitForView, sleep, mapBox, closeOtherPanels } from "./ctx.js";
-import { addCsvFile, editLayer, repositionPanel, PANEL_VERSION } from "./data-panel.js";
+import { addCsvFile, editLayer, openAddData, repositionPanel, PANEL_VERSION } from "./data-panel.js";
 import { openFilter, repositionFilter, FILTER_PANEL_VERSION, ATLAS_FILTER_VERSION } from "./filter-panel.js";
 import { startHooks, atlasToolbar, HOOKS_VERSION } from "./hooks.js";
 import { startSceneSync, COLUMNS_VERSION } from "./scene-sync.js";
@@ -34,7 +34,8 @@ import { startSceneSync, COLUMNS_VERSION } from "./scene-sync.js";
   const csvInput = document.createElement("input"); csvInput.type = "file"; csvInput.accept = ".csv,.txt,text/csv"; csvInput.hidden = true;
   root.append(csvInput);
   csvInput.addEventListener("change", () => { const f = csvInput.files[0]; csvInput.value = ""; if (f) addCsvFile(f); });
-  function chooseCsv() { if (!activeView()) { toast(S.notReady, true); return; } csvInput.click(); }
+  // Add data opens the panel's first step (what a file needs, an example file); its Choose button opens the file chooser.
+  function chooseCsv() { if (!activeView()) { toast(S.notReady, true); return; } openAddData(() => csvInput.click()); }
   function filterLayer(l) { if (!activeView()) { toast(S.notReady, true); return; } openFilter(l); }
 
   // ---------------------------------------------------------------- About

@@ -1,6 +1,6 @@
 # AtlasTools (pilot): a guide for school IT teams
 
-This guide is for reviewing the extension and installing it for a pilot class. Version 0.5.0.
+This guide is for reviewing the extension and installing it for a pilot class. Version 0.7.0.
 
 ## What it does
 
@@ -8,7 +8,8 @@ It adds three things to National Geographic MapMaker:
 
 - **Add data:** a student adds a CSV file (up to 10 MB and 1,000 rows), chooses how it looks (points, sized or coloured
   by a column, pie charts, or countries shaded by a number), and it appears on the map. Also from the Add layer window
-  ("My data (CSV)") or by dropping the file on the map.
+  ("My data (CSV)") or by dropping the file on the map. Before choosing a file, the panel says what the file needs and
+  offers an example file to try (a made-up litter survey; it is made in the browser, not downloaded).
 - **Show only (a filter):** in the Map layers panel, any feature layer has a **Show only** button in an AtlasTools
   group. Students build a sentence ("Show points where Magnitude is at least 6"), and the panel says how many are shown
   and hidden.
@@ -49,6 +50,10 @@ Start with a small test group, then the pilot classes.
 Add the extension's Microsoft Edge Add-ons ID to the *Control which extensions are installed silently*
 (ExtensionInstallForcelist) policy for the pilot group. Edge can also install it from the Chrome Web Store if your
 policy allows Chrome Web Store extensions.
+
+**Phones and tablets**
+Most browsers on phones and tablets don't run extensions: Chrome doesn't on Android, iPhone or iPad. Safari on iPhone and
+iPad does, with the Safari version (below). Students on other phone browsers see MapMaker without AtlasTools.
 
 **Safari (Macs and iPads)**
 Safari extensions come inside an app from the App Store. Once it is published, deploy that app with your device

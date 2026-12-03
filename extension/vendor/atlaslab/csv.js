@@ -6,7 +6,10 @@
 // Pure functions only (no ArcGIS SDK), so they can be unit-tested in Node.
 // Nothing here sends the file anywhere: parsing happens in the browser.
 
-export const CSV_VERSION = "3.7";   // 3.7: rows placed by country, as a point in the country or as its outline (areas: one colour, by type, shaded by a number). // 3.6: Reverse colours on a colour ramp. 3.0: delimiter sniffing (, ; tab), decimal commas, quoted line breaks,
+export const CSV_VERSION = "3.8";   // 3.8: numbers with thousands separators (1,234,567 and 1 234 567); N/A, - and similar
+                                    //      cells read as empty; note rows above the headings skipped (as in downloaded
+                                    //      statistics); a colour-blind-safe palette for types and pie slices (Okabe–Ito).
+                                    // 3.7: rows placed by country, as a point in the country or as its outline (areas: one colour, by type, shaded by a number). // 3.6: Reverse colours on a colour ramp. 3.0: delimiter sniffing (, ; tab), decimal commas, quoted line breaks,
                                     // multi-language lat/long names, manual column choice
                                     // 3.1: a layer's style can be changed after it's added (stateFromLayerDef)
                                     // 3.2: coordinates with N/S/E/W and degrees-minutes-seconds; whole-number codes
@@ -17,9 +20,12 @@ export const CSV_VERSION = "3.7";   // 3.7: rows placed by country, as a point i
                                     //      tool (XY, DD, DDM, DMS, UTM, MGRS/USNG, basemap metres), in any app language
 
 export const PALETTE_HEX = ["#0079c1", "#d4572a", "#1a7f37", "#8250df", "#b4453a", "#9a6700", "#e3116c", "#2b2b2b"];
+// Colours for types and pie slices (3.8): the Okabe–Ito palette, chosen so that no two of the eight look alike to
+// people with red-green or blue-yellow colour blindness (checked by simulation; the 3.7 colours had teal/pink and
+// blue/purple close together for green-blind readers).
 export const PALETTE_RGB = [
-  [0, 122, 194, 255], [255, 170, 0, 255], [76, 175, 80, 255], [216, 86, 48, 255],
-  [142, 68, 173, 255], [0, 168, 168, 255], [233, 113, 184, 255], [121, 121, 121, 255]
+  [0, 114, 178, 255], [230, 159, 0, 255], [0, 158, 115, 255], [213, 94, 0, 255],
+  [204, 121, 167, 255], [86, 180, 233, 255], [240, 228, 66, 255], [0, 0, 0, 255]
 ];
 export const COLOR_RAMPS = [
   { id: "blue", name: "Blues", colors: [[230, 241, 251], [199, 234, 255], [80, 167, 218], [0, 122, 194], [0, 97, 155]] },
@@ -71,6 +77,13 @@ export function normName(h) {
 
 const NUM_RE = /^[-+]?(\d+(\.\d*)?|\.\d+)([eE][-+]?\d+)?$/;
 const DEC_COMMA_RE = /^[-+]?\d+,\d+$/;
+// 3.8: cells that mean "no value" in downloaded and hand-typed data. They are read as empty, so one "N/A" no longer turns
+// a column of numbers into words.
+const NO_VALUE_RE = /^(n\/?a|n\.a\.|na|#n\/a|-|–|—|\.\.|\.\.\.|\?|null|nil|no data|nodata)$/i;
+// 3.8: thousands separators: 1,234,567 (a full stop for decimals) or 1 234 567 (spaces, including the narrow ones)
+const THOUSANDS_COMMA_RE = /^[-+]?\d{1,3}(,\d{3})+(\.\d+)?$/;
+const THOUSANDS_SPACE_RE = /^[-+]?\d{1,3}([ \u00a0\u202f]\d{3})+([.,]\d+)?$/;
+const THOUSANDS_DOT_RE = /^[-+]?\d{1,3}(\.\d{3})+(,\d+)?$/;
 
 /**
  * Pick the delimiter (comma, semicolon or tab) that splits the first lines most consistently.
@@ -138,7 +151,8 @@ const isBlankRow = (r) => !r || r.every((c) => String(c == null ? "" : c).trim()
 const fail = (code, params) => ({ ok: false, code, params: params || {} });
 
 /**
- * Read CSV text. Returns { ok, header, rows, delim, dirTable, latIdx, lonIdx } or { ok:false, code, params }.
+ * Read CSV text. Returns { ok, header, rows, delim, dirTable, latIdx, lonIdx, skippedTop } or { ok:false, code, params }.
+ * skippedTop: how many rows above the headings were skipped (blank rows, or notes in a downloaded file).
  * latIdx/lonIdx are -1 when no column name matched; the app then asks the user to choose. When one column holds both
  * coordinates (see parseCoordPair), latIdx and lonIdx are both that column. dirs: the app language's hemisphere letters
  * ({ north, south, east, west }, from the SDK); English is used when left out.
@@ -153,21 +167,28 @@ export function readCsv(text, maxRows, dirs) {
   const all = parseRows(text, delim);
   while (all.length && isBlankRow(all[all.length - 1])) all.pop();
   if (!all.length) return fail("csvEmpty");
-  if (isBlankRow(all[0])) return fail("csvA1");
-  const header = all[0].map((h) => String(h == null ? "" : h).trim());
+  // 3.8: rows above the headings (blank, or notes such as "Data Source, World Development Indicators" in a download) are
+  // skipped: the headings are the first row at least three quarters as wide as the widest of the first rows (every
+  // column has a heading, so the heading row is full width; notes fill one or two cells).
+  const width = (r) => r.filter((c) => String(c == null ? "" : c).trim() !== "").length;
+  const widest = Math.max(...all.slice(0, 20).map(width));
+  let top = 0;
+  while (top < Math.min(10, all.length - 1) && (isBlankRow(all[top]) || (widest >= 3 && width(all[top]) < widest * 0.75))) top++;
+  if (isBlankRow(all[top])) return fail("csvA1");
+  const header = all[top].map((h) => String(h == null ? "" : h).trim());
   if (header[0] === "") return fail("csvA1col");
   while (header.length && header[header.length - 1] === "") header.pop();
   for (let i = 0; i < header.length; i++) if (header[i] === "") return fail("csvNoHeading", { n: i + 1 });
-  const rows = all.slice(1).filter((r) => !isBlankRow(r));
+  const rows = all.slice(top + 1).filter((r) => !isBlankRow(r));
   if (!rows.length) return fail("csvNoRows");
   if (rows.length > maxRows) return fail("csvTooMany", { n: rows.length, max: maxRows });
   const dirTable = directionTable(dirs);
   const found = detectLatLon(header);
   if (found.latIdx < 0 || found.lonIdx < 0) {   // no latitude and longitude columns: is there one column with both?
     const pair = detectPairColumn(header, rows, dirTable);
-    if (pair >= 0) return { ok: true, header, rows, delim, dirTable, latIdx: pair, lonIdx: pair };
+    if (pair >= 0) return { ok: true, header, rows, delim, dirTable, latIdx: pair, lonIdx: pair, skippedTop: top };
   }
-  return { ok: true, header, rows, delim, dirTable, latIdx: found.latIdx, lonIdx: found.lonIdx };
+  return { ok: true, header, rows, delim, dirTable, latIdx: found.latIdx, lonIdx: found.lonIdx, skippedTop: top };
 }
 
 /**
@@ -209,7 +230,10 @@ export function usesDecimalComma(rows, idx, delim) {
  */
 export function toNumber(raw, decimalComma) {
   let v = String(raw == null ? "" : raw).trim();
-  if (v === "") return null;
+  if (v === "" || NO_VALUE_RE.test(v)) return null;
+  if (THOUSANDS_SPACE_RE.test(v)) v = v.replace(/[ \u00a0\u202f]/g, "").replace(",", ".");
+  else if (decimalComma && THOUSANDS_DOT_RE.test(v)) v = v.replace(/\./g, "").replace(",", ".");
+  else if (!decimalComma && THOUSANDS_COMMA_RE.test(v)) v = v.replace(/,/g, "");
   if (decimalComma && DEC_COMMA_RE.test(v)) v = v.replace(",", ".");
   return NUM_RE.test(v) ? Number(v) : NaN;
 }

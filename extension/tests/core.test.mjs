@@ -1,11 +1,11 @@
 // node tests/core.test.mjs
 import assert from "node:assert/strict";
 import { readFileSync, readdirSync } from "node:fs";
-import { opFor3d, opSignature, MAX_ROWS, geometryNoun, legendField, isCodeLike, FEW_VALUES } from "../src/core.js";
+import { opFor3d, opSignature, MAX_ROWS, geometryNoun, legendField, isCodeLike, FEW_VALUES, EXAMPLE_CSV } from "../src/core.js";
 import { dataDefToOperationalLayer, operationalLayerToDataDef, COLUMNS_3D_PROP } from "../vendor/atlaslab/doc.js";
 import { readCsv, buildLayerData, pickAutoFields, buildLayerDef, columnScale, DATA_STYLES } from "../vendor/atlaslab/csv.js";
 import { buildWhere, parseWhere, describeFilter, conditionComplete, filterFields, OPERATORS } from "../vendor/atlaslab/filter.js";
-import { S } from "../src/strings.js";
+import { S, CARD_TEXT, CARD_TEXT_AREAS, usSpelling } from "../src/strings.js";
 
 let n = 0; const test = (name, fn) => { fn(); n++; console.log("ok -", name); };
 const trees = "Tree,Latitude,Longitude,Height,Species\nT1,51.507,-0.11,12,Oak\nT2,51.503,-0.105,20,Plane\nT3,51.512,-0.115,8,Oak\n";
@@ -114,5 +114,25 @@ test("Show only: counts name what they count; the legend's field comes first; co
   assert.equal(isCodeLike([1.5, 2]), false, "amounts"); assert.equal(isCodeLike(Array.from({ length: 21 }, (_, i) => i)), false, "too many to tick");
   assert.equal(isCodeLike([]), false);
   assert.ok(FEW_VALUES >= 14, "14 biome names start as tick boxes");
+});
+test("Add data 0.6: the example file maps, its words exist, and there is no Swap button", () => {
+  const r = readCsv(EXAMPLE_CSV, MAX_ROWS);
+  assert.ok(r.ok); assert.equal(r.rows.length, 8); assert.ok(r.latIdx >= 0 && r.lonIdx >= 0);
+  const d = buildLayerData("example.csv", r, r.latIdx, r.lonIdx);
+  assert.ok(d.ok); assert.equal(d.features.length, 8); assert.equal(d.dropped || 0, 0);
+  for (const row of r.rows) { const lat = +row[r.latIdx], lon = +row[r.lonIdx]; assert.ok(lat > 38.88 && lat < 38.9 && lon > -77.06 && lon < -77, "on the National Mall"); }
+  assert.ok(d.numeric.length >= 3, "enough number columns for pie charts");
+  for (const k of [...Object.values(CARD_TEXT), ...Object.values(CARD_TEXT_AREAS), "dataSummaryOne", "dataSummaryAreasOne", "addedPointsOne", "addedAreasOne", "dataSkippedTop", "needsNote"]) assert.ok(S[k], k);
+  for (const k of ["swapLatLon", "swappedLatLon", "swapNoPoints"]) assert.equal(S[k], undefined, k + " is gone");
+  assert.match(S.dataSkipped, /right way round/); assert.match(S.csvNoCoords, /right way round/);
+  assert.doesNotMatch(S.stylePieHint, /litter surveys/, "pie charts show what makes up each total");
+});
+test("US spelling: colour becomes color, grey becomes gray", () => {
+  assert.equal(usSpelling("Colour each point by its colour; greyed-out, Grey"), "Color each point by its color; grayed-out, Gray");
+  assert.equal(usSpelling("Show names on the map"), "Show names on the map");
+});
+test("reading spreadsheets (CSV 3.8): thousands separators, N/A, notes above the headings", () => {
+  const r = readCsv('"Data Source","WDI",\n\nCountry Name,Code,Population\nKenya,KEN,"55,100,586"\nPeru,PER,N/A\nChile,CHL,"19,629,590"\n', MAX_ROWS);
+  assert.ok(r.ok); assert.equal(r.skippedTop, 2); assert.deepEqual(r.header, ["Country Name", "Code", "Population"]);
 });
 console.log(n + " tests passed");
