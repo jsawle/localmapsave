@@ -20,7 +20,7 @@ import { DATA_LAYER_PREFIX } from "../vendor/atlaslab/doc.js";
 import { PREVIEW_ID } from "./core.js";
 import { filterable, hasFilter } from "./filter-panel.js";
 
-export const HOOKS_VERSION = "3.0";   // 3.0: AtlasTools group in the layer icon row and the toolbar, with words; actions only as a fallback. 2.0: Filter action. 1.0: Save panel, Add layer window, Change style
+export const HOOKS_VERSION = "3.1";   // 3.1: no Add data button by the toolbar (it took space from Atlas, and Add layer → My data (CSV) and dropping a file already add data). 3.0: AtlasTools group in the layer icon row and the toolbar, with words; actions only as a fallback. 2.0: Filter action. 1.0: Save panel, Add layer window, Change style
 
 /** The app's own toolbar, in either of its layouts, or null. */
 export const atlasToolbar = () => document.querySelector("#main-content > .toolbar #MorePanel, #main-content > .toolbar #toolbar-mobile, #main-content > .toolbar");
@@ -31,7 +31,7 @@ export const atlasToolbar = () => document.querySelector("#main-content > .toolb
  */
 export function startHooks(h) {
   let queued = false;
-  const run = () => { queued = false; try { addLayerDialog(h); toolbarGroup(h); layerLists(h); } catch (e) { console.warn("[AtlasTools] hook", e); } };
+  const run = () => { queued = false; try { addLayerDialog(h); layerLists(h); } catch (e) { console.warn("[AtlasTools] hook", e); } };
   const obs = new MutationObserver(() => { if (!queued) { queued = true; requestAnimationFrame(run); } });
   obs.observe(document.body, { childList: true, subtree: true });
   run();
@@ -83,30 +83,6 @@ const setLabel = (b, text, label) => {
   if (b.tagName === "CALCITE-ACTION") { b.setAttribute("text", text); b.setAttribute("label", label); b.setAttribute("title", label); }
   else { b.textContent = text; b.setAttribute("aria-label", label); b.title = label; }
 };
-
-// ---------------------------------------------------------------- the bottom toolbar: AtlasTools | Add data
-function toolbarGroup(h) {
-  if (state.disabled) return;
-  const tb = document.querySelector("#main-content > .toolbar");
-  if (!tb || tb.querySelector(".atlastools-group")) return;
-  if (document.querySelector("#main-content > .toolbar #toolbar-mobile")) return;   // compact layout: no room; the Add layer window has it
-  const items = [...tb.querySelectorAll("calcite-action, calcite-button, button")].filter((x) => !x.closest(".atlastools-group"));
-  const last = items[items.length - 1];
-  if (!last || !last.parentElement) return;
-  const { g, row } = group(S.toolbarGroup, S.toolbarGroup);
-  // its own white card next to the toolbar (0.7.0: on the toolbar's row it had no background, so the map showed through)
-  g.style.alignSelf = "stretch"; g.style.justifyContent = "center"; g.style.borderLeft = "0"; g.style.background = "#fff";
-  g.style.padding = "4px 10px 2px"; g.style.boxShadow = "0 1px 4px rgba(0,0,0,.25)";
-  const b = document.createElement("button");
-  b.type = "button"; b.className = "atlastools-adddata";
-  b.setAttribute("aria-label", S.myDataTitle); b.title = S.myDataTitle;
-  b.innerHTML = ICONS.add + `<span>${S.addData}</span>`;
-  b.style.cssText = "display:flex;flex-direction:column;align-items:center;gap:6px;min-width:84px;padding:6px 10px;border:0;background:transparent;color:#151515;font:inherit;font-size:16px;cursor:pointer;";
-  const svg = b.querySelector("svg"); if (svg) { svg.style.width = "26px"; svg.style.height = "26px"; }
-  b.addEventListener("click", (e) => { e.stopPropagation(); h.addCsv(); });
-  row.appendChild(b);
-  last.parentElement.appendChild(g);
-}
 
 // ---------------------------------------------------------------- Map layers: AtlasTools | Show only · Change style
 const isData = (L) => typeof L.id === "string" && L.id.startsWith(DATA_LAYER_PREFIX) && L.id !== PREVIEW_ID;
