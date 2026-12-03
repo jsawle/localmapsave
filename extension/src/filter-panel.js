@@ -134,7 +134,7 @@ function preview() {
   updateCount();
   for (const fn of st.chartUpdaters || []) fn();
 }
-function schedulePreview() { if (!st) return; clearTimeout(st.previewTimer); st.previewTimer = setTimeout(preview, 250); }
+function schedulePreview() { if (!st) return; clearTimeout(st.previewTimer); st.previewTimer = setTimeout(preview, 400); }
 async function updateCount() {
   const mine = st, l = st.layer, token = ++st.countSeq, full = fullWhere();
   const said = q(".fp-said");
@@ -271,39 +271,24 @@ function card(c, i) {
 }
 
 // ---------------------------------------------------------------- the chart of a number field's values
-// The bars are counted here: from the rows themselves for a spreadsheet layer (all its rows are in the browser), or by
-// asking a layer from a service for its range and a count per bar. Bars the condition keeps are blue; the rest grey; a line marks the average.
+// The bars are counted here from the field's values. Bars the condition keeps are blue; the rest grey; a line marks the average.
 async function histogramOf(c) {
   const l = st.layer, where = st.base || "1=1";
   if (st.stats.has(c.field)) return st.stats.get(c.field);
   let h = null;
   try {
-    if (isData(l)) {
-      const r = await l.queryFeatures({ where, outFields: [c.field], returnGeometry: false });
+    // One request for the field's numbers only (no shapes), the bars counted here. A layer with more features than its
+    // service returns at once gets no chart, rather than a chart of part of it. (Twenty count requests at once, one per
+    // bar, were refused by ArcGIS Online as too many: with a class of thirty doing it, far more so.)
+    const r = await l.queryFeatures({ where, outFields: [c.field], returnGeometry: false, num: isData(l) ? undefined : 2000 });
+    if (!r.exceededTransferLimit) {
       const vals = r.features.map((g) => g.attributes[c.field]).filter((v) => typeof v === "number" && Number.isFinite(v));
-      if (vals.length) {
-        const min = Math.min(...vals), max = Math.max(...vals);
-        if (max > min) {
-          const counts = new Array(BINS).fill(0), w = (max - min) / BINS;
-          for (const v of vals) counts[Math.min(BINS - 1, Math.floor((v - min) / w))]++;
-          h = { min, max, avg: vals.reduce((a, b) => a + b, 0) / vals.length, bins: counts.map((count, k) => ({ minValue: min + k * w, maxValue: min + (k + 1) * w, count })) };
-        }
-      }
-    } else {
-      // A layer from a service: its lowest, highest and average values, then how many fall in each bar (counts only,
-      // so nothing more than numbers comes back). MapMaker's module loader has no histogram helper.
-      const r = await l.queryFeatures({ where, returnGeometry: false, outStatistics: [
-        { statisticType: "min", onStatisticField: c.field, outStatisticFieldName: "mn" },
-        { statisticType: "max", onStatisticField: c.field, outStatisticFieldName: "mx" },
-        { statisticType: "avg", onStatisticField: c.field, outStatisticFieldName: "av" }] });
-      const a = (r.features[0] || {}).attributes || {}, min = Number(a.mn), max = Number(a.mx), avg = Number(a.av);
-      if (Number.isFinite(min) && Number.isFinite(max) && max > min) {
-        const w = (max - min) / BINS, inner = where === "1=1" ? "" : "(" + where + ") AND ";
-        const counts = await Promise.all(Array.from({ length: BINS }, (_, k) => {
-          const lo = min + k * w, hi = min + (k + 1) * w;
-          return l.queryFeatureCount({ where: inner + c.field + " >= " + lo + " AND " + c.field + (k === BINS - 1 ? " <= " : " < ") + hi });
-        }));
-        h = { min, max, avg: Number.isFinite(avg) ? avg : null, bins: counts.map((count, k) => ({ minValue: min + k * w, maxValue: min + (k + 1) * w, count })) };
+      let min = Infinity, max = -Infinity, sum = 0;
+      for (const v of vals) { if (v < min) min = v; if (v > max) max = v; sum += v; }
+      if (vals.length && max > min) {
+        const counts = new Array(BINS).fill(0), w = (max - min) / BINS;
+        for (const v of vals) counts[Math.min(BINS - 1, Math.floor((v - min) / w))]++;
+        h = { min, max, avg: sum / vals.length, bins: counts.map((count, k) => ({ minValue: min + k * w, maxValue: min + (k + 1) * w, count })) };
       }
     }
   } catch (e) { console.warn("[MapMaker Add Data] chart", e); h = null; }
