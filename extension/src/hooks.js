@@ -15,12 +15,11 @@
 
 import { S, t } from "./strings.js";
 import { state } from "./ctx.js";
-import { ICONS } from "./ui-style.js";
 import { DATA_LAYER_PREFIX } from "../vendor/atlaslab/doc.js";
 import { PREVIEW_ID } from "./core.js";
 import { filterable, hasFilter } from "./filter-panel.js";
 
-export const HOOKS_VERSION = "3.1";   // 3.1: no Add data button by the toolbar (it took space from Atlas, and Add layer → My data (CSV) and dropping a file already add data). 3.0: AtlasTools group in the layer icon row and the toolbar, with words; actions only as a fallback. 2.0: Filter action. 1.0: Save panel, Add layer window, Change style
+export const HOOKS_VERSION = "4.0";   // 4.0: Show only and Change style at the end of the layer's own row of tools, after Remove. 3.1: no Add data button by the toolbar (it took space from Atlas, and Add layer → My data (CSV) and dropping a file already add data). 3.0: AtlasTools group in the layer icon row and the toolbar, with words; actions only as a fallback. 2.0: Filter action. 1.0: Save panel, Add layer window, Change style
 
 /** The app's own toolbar, in either of its layouts, or null. */
 export const atlasToolbar = () => document.querySelector("#main-content > .toolbar #MorePanel, #main-content > .toolbar #toolbar-mobile, #main-content > .toolbar");
@@ -64,55 +63,80 @@ function group(label, ariaLabel) {
   g.append(cap, row);
   return { g, row };
 }
-// A button with words: the app's own Calcite action where the page has it (so it looks at home), else a plain button.
-function toolButton(icon, text, label, onClick) {
-  let b;
-  if (window.customElements && customElements.get("calcite-action")) {
-    b = document.createElement("calcite-action");
-    b.setAttribute("icon", icon); b.setAttribute("text", text); b.setAttribute("text-enabled", ""); b.setAttribute("scale", "s");
-    b.setAttribute("label", label); b.setAttribute("title", label);
-  } else {
-    b = document.createElement("button"); b.type = "button"; b.textContent = text;
-    b.setAttribute("aria-label", label); b.title = label;
-    b.style.cssText = "min-height:28px;padding:2px 8px;border:1px solid #8f8f8f;border-radius:4px;background:#fff;color:#151515;font:inherit;font-size:13px;cursor:pointer;";
-  }
-  b.addEventListener("click", (e) => { e.stopPropagation(); onClick(); });
-  return b;
-}
 const setLabel = (b, text, label) => {
   if (b.tagName === "CALCITE-ACTION") { b.setAttribute("text", text); b.setAttribute("label", label); b.setAttribute("title", label); }
   else { b.textContent = text; b.setAttribute("aria-label", label); b.title = label; }
 };
 
-// ---------------------------------------------------------------- Map layers: AtlasTools | Show only · Change style
+// ---------------------------------------------------------------- Map layers: … Remove | Show only · Change style
 const isData = (L) => typeof L.id === "string" && L.id.startsWith(DATA_LAYER_PREFIX) && L.id !== PREVIEW_ID;
 const showText = (L) => (hasFilter(L) ? S.showOnlyOn : S.showOnly);
 const showTip = (L) => t(hasFilter(L) ? "showOnlyTipOn" : "showOnlyTip", { layer: L.title || "" });
-// The element holding the app's own row of icons for a layer (its list item panel), if it is one the extension can add to.
-function rowOf(item) {
+// The element holding a layer's tools (its list item panel), if it is one the extension can add to.
+function panelOf(item) {
   const c = item && item.panel && item.panel.content;
   if (c instanceof HTMLElement) return c;
   if (Array.isArray(c)) return c.find((x) => x instanceof HTMLElement) || null;
   return null;
 }
-function addGroupTo(item, L, h) {
-  const target = rowOf(item);
-  if (!target) return false;
-  const { g, row } = group(S.toolbarGroup, t("toolsFor", { layer: L.title || "" }));
-  if (filterable(L)) {
-    const show = toolButton("filter", showText(L), showTip(L), () => h.filter(L));
-    if (show.tagName === "CALCITE-ACTION" && hasFilter(L)) show.setAttribute("indicator", "");
-    row.appendChild(show);
-    // "Show only (on)", with the action's dot, while the layer is filtered
-    L.__mmlsOnFilter = () => {
-      setLabel(show, showText(L), showTip(L));
-      if (show.tagName === "CALCITE-ACTION") { if (hasFilter(L)) show.setAttribute("indicator", ""); else show.removeAttribute("indicator"); }
-    };
+// The app's own row of icon buttons for the layer (Zoom to … Remove), checked in MapMaker 3 Dec 2026: div.layer-tools
+// in the panel's content, with transparent neutral calcite-buttons of class layer-tool.
+const toolsRowOf = (item) => { const p = panelOf(item); return p && p.querySelector(".layer-tools"); };
+// A button like the app's own in that row, with its words when it has any (Show only).
+function rowButton(icon, text, label, onClick) {
+  let b;
+  if (window.customElements && customElements.get("calcite-button")) {
+    b = document.createElement("calcite-button");
+    for (const [k, v] of Object.entries({ appearance: "transparent", kind: "neutral", "icon-start": icon, label, title: label, scale: "m", type: "button" })) b.setAttribute(k, v);
+    b.className = "layer-tool atlastools-tool";
+    if (text) b.textContent = text;
+  } else {
+    b = document.createElement("button"); b.type = "button"; b.className = "atlastools-tool"; b.textContent = text || label;
+    b.setAttribute("aria-label", label); b.title = label;
+    b.style.cssText = "font:inherit;font-size:14px;min-height:32px;padding:4px 8px;border:0;background:transparent;color:#151515;cursor:pointer;vertical-align:middle;";
   }
-  if (isData(L)) row.appendChild(toolButton("palette", S.changeStyle, t("changeStyleTip", { layer: L.title || "" }), () => h.changeStyle(L)));
-  target.appendChild(g);
-  item.__atlasGroup = g;
+  b.addEventListener("click", (e) => { e.stopPropagation(); onClick(); });
+  return b;
+}
+/**
+ * AtlasTools' buttons at the end of the layer's own row of tools, after Remove (HOOKS 4.0, Jason 3 Dec 2026): a thin line,
+ * then Show only (with its words) and, for a spreadsheet layer, Change style (an icon, as the app's own). Their tooltips
+ * say AtlasTools. Where the row isn't there, the buttons go under it in an AtlasTools group, as before.
+ */
+function addGroupTo(item, L, h) {
+  const panel = panelOf(item);
+  if (!panel) return false;
+  const els = [];
+  const line = document.createElement("span");
+  line.className = "atlastools-line"; line.setAttribute("aria-hidden", "true");
+  line.style.cssText = "display:inline-block;width:1px;height:20px;background:#8f8f8f;margin:0 6px;vertical-align:middle;";
+  els.push(line);
+  if (filterable(L)) {
+    const show = rowButton("filter", S.showOnly, showTip(L) + " (" + S.toolbarGroup + ")", () => h.filter(L));
+    const mark = () => {
+      const on = hasFilter(L), tip = showTip(L) + " (" + S.toolbarGroup + ")";
+      if (show.tagName === "CALCITE-BUTTON") { show.setAttribute("kind", on ? "brand" : "neutral"); show.setAttribute("label", tip); show.setAttribute("title", tip); show.textContent = on ? S.showOnlyOn : S.showOnly; }
+      else setLabel(show, on ? S.showOnlyOn : S.showOnly, tip);
+    };
+    mark(); els.push(show);
+    L.__mmlsOnFilter = mark;   // "Show only (on)", in the app's blue, while the layer is filtered
+  }
+  if (isData(L)) els.push(rowButton("palette", "", t("changeStyleTip", { layer: L.title || "" }) + " (" + S.toolbarGroup + ")", () => h.changeStyle(L)));
+  item.__atlasEls = els;
+  place(item);
   return true;
+}
+// Puts the buttons at the end of the row (or, without a row, in a group under the panel's content).
+function place(item) {
+  const els = item.__atlasEls; if (!els) return;
+  const row = toolsRowOf(item), panel = panelOf(item);
+  if (row) {
+    if (els[els.length - 1].parentElement !== row || row.lastElementChild !== els[els.length - 1]) row.append(...els);
+    if (item.__atlasGroup) { item.__atlasGroup.remove(); item.__atlasGroup = null; }
+  } else if (panel) {
+    if (!item.__atlasGroup) { const { g, row: r } = group(S.toolbarGroup, S.toolbarGroup); item.__atlasGroup = g; r.append(...els.slice(1)); }
+    if (!panel.contains(item.__atlasGroup)) panel.appendChild(item.__atlasGroup);
+  }
 }
 function addActions(item, L) {
   const mine = [];
@@ -136,6 +160,8 @@ function layerLists(h) {
       const item = e && e.item, L = item && item.layer;
       if (!L || L.id === PREVIEW_ID || !(filterable(L) || isData(L))) return;
       if (!addGroupTo(item, L, h)) addActions(item, L);
+      // the app may draw its row of tools a moment later
+      else for (const ms of [0, 300, 1000]) setTimeout(() => place(item), ms);
     };
     ll.addEventListener("arcgisTriggerAction", (ev) => {
       const d = ev.detail, id = d && d.action && d.action.id, L = d && d.item && d.item.layer;
@@ -146,13 +172,12 @@ function layerLists(h) {
     ll.__mmls = true;
   }
 }
-// If the app makes a layer's row of icons again, the AtlasTools group goes back at its end.
+// If the app makes a layer's row of tools again, the AtlasTools buttons go back at its end.
 function keepGroups(ll) {
   const items = ll.operationalItems;
   if (!items || !items.forEach) return;
   const visit = (item) => {
-    const g = item.__atlasGroup, target = g && rowOf(item);
-    if (g && target && !target.contains(g)) target.appendChild(g);
+    if (item.__atlasEls) place(item);
     if (item.children && item.children.forEach) item.children.forEach(visit);
   };
   items.forEach(visit);
