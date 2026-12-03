@@ -17,7 +17,7 @@ import { S } from "./strings.js";
 import { ICONS } from "./ui-style.js";
 import { state, host, root, $, toast, mapEl, activeView, loadSdk, waitForView, sleep, mapBox, closeOtherPanels } from "./ctx.js";
 import { addCsvFile, editLayer, openAddData, repositionPanel, PANEL_VERSION } from "./data-panel.js";
-import { openFilter, repositionFilter, FILTER_PANEL_VERSION, ATLAS_FILTER_VERSION } from "./filter-panel.js";
+import { openFilter, repositionFilter, filterLayerId, FILTER_PANEL_VERSION, ATLAS_FILTER_VERSION } from "./filter-panel.js";
 import { startHooks, atlasToolbar, HOOKS_VERSION } from "./hooks.js";
 import { startSceneSync, COLUMNS_VERSION } from "./scene-sync.js";
 
@@ -36,6 +36,15 @@ import { startSceneSync, COLUMNS_VERSION } from "./scene-sync.js";
   csvInput.addEventListener("change", () => { const f = csvInput.files[0]; csvInput.value = ""; if (f) addCsvFile(f); });
   // Add data opens the panel's first step (what a file needs, an example file); its Choose button opens the file chooser.
   function chooseCsv() { if (!activeView()) { toast(S.notReady, true); return; } openAddData(() => csvInput.click()); }
+  // the same layer in the new view; a spreadsheet layer's 3D copy can take a moment to be made
+  async function reopenFilter(v, id) {
+    for (let i = 0; i < 20; i++) {
+      if (activeView() !== v) return;   // switched again
+      const l = v.map && v.map.findLayerById(id);
+      if (l) { openFilter(l); return; }
+      await sleep(250);
+    }
+  }
   function filterLayer(l) { if (!activeView()) { toast(S.notReady, true); return; } openFilter(l); }
 
   // ---------------------------------------------------------------- About
@@ -73,10 +82,15 @@ import { startSceneSync, COLUMNS_VERSION } from "./scene-sync.js";
   });
   let wasMode = "2d";
   function place() {
-    // the panels work in 2D and 3D, on the view on screen: switching between them closes an open panel (anything not
-    // applied is put back), as its preview belongs to the view it was opened in
+    // the panels work in 2D and 3D, on the view on screen. Switching closes Add data and Change style (anything not added
+    // is put back), as their preview belongs to the view they were opened in. Show only keeps its rules (they are set on
+    // both views' copies of the layer) and opens again on the same layer in the new view (0.7.5).
     const v = activeView(), now = v ? v.type : null;
-    if (now && now !== wasMode) { closeOtherPanels(null); wasMode = now; }
+    if (now && now !== wasMode) {
+      const filterId = filterLayerId();
+      closeOtherPanels(null); wasMode = now;
+      if (filterId) reopenFilter(v, filterId);
+    }
     repositionPanel(); repositionFilter();
     const b = mapBox(); if (!b) return;
     // messages sit just above MapMaker's toolbar, centred on the map

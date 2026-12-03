@@ -35,6 +35,19 @@ export const activeView = () => view2d() || view3d();
  * to it and changed in it; MapMaker's 3D view gets copies of those layers (scene-sync.js).
  */
 export const map2d = () => { const el = mapEl(); return (el && el.view && el.view.map) || null; };
+/** MapMaker's 3D map, whether or not it's on screen (null before the 3D view has been made). */
+export const map3d = () => { const el = sceneEl(); return (el && el.view && el.view.map) || null; };
+/**
+ * The same layer in the other view's map (MapMaker's 2D and 3D maps hold copies with the same id), or null.
+ * @param {object} l a layer in either map
+ */
+export function twinOf(l) {
+  if (!l) return null;
+  const m2 = map2d(), m3 = map3d();
+  const other = m2 && m2.findLayerById(l.id) === l ? m3 : m2;
+  const t = other && other.findLayerById(l.id);
+  return t && t !== l && t.type === l.type && "definitionExpression" in t ? t : null;
+}
 export const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 export function loadSdk() {
   return new Promise((ok, fail) => {

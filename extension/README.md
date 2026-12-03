@@ -1,4 +1,4 @@
-# AtlasTools — pilot browser extension (v0.7.4)
+# AtlasTools — pilot browser extension (v0.7.6)
 
 A browser extension for **Chrome, Edge and Safari**, for a pilot with selected schools, distributors and colleagues. It
 adds two things to **any ArcGIS Atlas app** (National Geographic MapMaker, or a distributor's own Atlas app), inside the
@@ -43,7 +43,8 @@ Both panels say **AtlasTools · pilot** at the top, so it's clear they aren't pa
 
 Spreadsheet layers, their filters and their columns carry into MapMaker's 3D view. Since 0.5.0, Add data, Change style
 and Show only also work in 3D: the preview is drawn on the 3D map, and the change is made to the 2D layer (the one
-MapMaker saves) and copied to 3D at once. A filter on one of MapMaker's own layers belongs to the view it was set in.
+MapMaker saves) and copied to 3D at once. Since 0.7.5 a filter on one of MapMaker's own layers (Biomes, say) shows in
+both views too, and Show only stays open when switching between 2D and 3D.
 **0.5.0 to 0.7.0 (3D editing, any Atlas app, the placement of the buttons, the new Add data panel) have not been tested live yet;** the Add data panel is checked in a simulated page (`npm run test:panel`). Its text is in English only.
 
 **For schools:** it collects nothing, stores nothing and sends nothing (see [PRIVACY.md](PRIVACY.md)). The guide for
@@ -57,8 +58,8 @@ Version 0.4.1 renamed the extension AtlasTools (it was MapMaker Add Data in 0.4.
 
 | File | For |
 |---|---|
-| `packages/atlastools-chromium-v0.7.4.zip` | Chrome Web Store and Microsoft Edge Add-ons (the same package works in both); also Load unpacked for testing |
-| `packages/atlastools-safari-v0.7.4.zip` | Apple's Safari packager (Xcode or App Store Connect) |
+| `packages/atlastools-chromium-v0.7.6.zip` | Chrome Web Store and Microsoft Edge Add-ons (the same package works in both); also Load unpacked for testing |
+| `packages/atlastools-safari-v0.7.6.zip` | Apple's Safari packager (Xcode or App Store Connect) |
 
 For a teacher's own test on Chrome or Edge: unzip the Chromium package, open `chrome://extensions` (or
 `edge://extensions`), turn on Developer mode, click **Load unpacked** and choose the folder. Students on managed devices
@@ -84,6 +85,14 @@ need it published to a store and installed by their IT team (SCHOOLS.md).
 - 3D columns take the points' shape, as AtlasLab 5.0.0-beta.80 (Columns 0.5). A diamond chosen in 2D was still a cylinder in 3D. Now: circle → cylinder, square → square column, diamond → square column turned 45°, triangle → three-sided spike.
 - The **Add data** button next to the toolbar has its own white card. Before, it had no background and the map showed through.
 - Style cards line up at the top.
+
+**0.7.6:** fixes 0.7.5, where the panel stayed open on the switch but the filter wasn't set in 3D (Jason). Show only looked for the layer's 3D copy through the 3D view, which counts as missing while 2D is on screen, so Done set only the 2D layer. It now finds the other copy in the other map at Done (checked in MapMaker: Biomes' 3D copy is found with 2D on screen and the 3D view not yet ready).
+
+**0.7.5:** filters carry between 2D and 3D (Jason: a Biomes filter set in 2D wasn't in 3D, and the panel closed on the switch).
+- Done sets the filter on both views' copies of the layer: MapMaker's 2D and 3D maps hold copies with the same id (checked on Biomes). So the 2D map, which MapMaker saves, has a filter set in 3D too.
+- Switching to 3D also copies 2D filters on MapMaker's own layers to 3D, for a filter set before the 3D map was made.
+- Show only stays open across the switch: it keeps its rules and opens again on the same layer in the new view. Add data and Change style still close (their preview belongs to one view).
+- Checked in MapMaker: Biomes filtered to Boreal forests on both copies before 3D was ready; in 3D only the boreal forests show (26 areas). The panel staying open is not yet checked live.
 
 **0.7.4:** Show only and Change style on the layer's own row of tools, after Remove (Jason). Checked in MapMaker with the Map layers code injected into the page: both fit on the row, filter on or off, and their clicks reach the panels.
 
@@ -120,9 +129,9 @@ Shown in the About box (Add data panel → About AtlasTools).
 
 | Part | Version |
 |---|---|
-| Extension | 0.7.4 |
+| Extension | 0.7.6 |
 | Add data panel | 0.6.1 |
-| Show only panel (filter) | 2.0 |
+| Show only panel (filter) | 2.2 |
 | Places in the app's panels | 4.0 |
 | Spreadsheet layers in 3D | 1.3 |
 | Columns in 3D (as AtlasLab 5.0) | 0.5 |

@@ -9,17 +9,17 @@
 //   ✕ threw the filter away, which students did by mistake.)
 // The SQL is written and read by 5.0's own code (vendor/atlaslab/filter.js), as the layer's definitionExpression, which
 // Map Viewer and 5.0 save too. It works on any feature layer, in 2D or 3D. A spreadsheet layer's filter is set on its 2D
-// layer (the one MapMaker saves) and its 3D copy; MapMaker's own layers have separate 2D and 3D copies, so their filter
-// belongs to the view it was set in.
+// layer (the one MapMaker saves) and its 3D copy. Since 2.1 the same goes for MapMaker's own layers, whose 2D and 3D
+// copies share an id (checked on Biomes, 3 Dec 2026): a filter shows in both views, and the panel stays open on a switch.
 
 import { SIMPLE_OPERATORS, OPERATORS, DEFAULT_OPERATOR, MAX_CONDITIONS, MAX_LIST, describeFilter, fieldKind, needsValue,
   conditionComplete, buildWhere, parseWhere, filterFields, isListOp, FILTER_VERSION as ATLAS_FILTER_VERSION } from "../vendor/atlaslab/filter.js";
 import { DATA_LAYER_PREFIX } from "../vendor/atlaslab/doc.js";
 import { S, t } from "./strings.js";
-import { root, toast, activeView, map2d, mapBox, registerPanel, closeOtherPanels, state } from "./ctx.js";
+import { root, toast, activeView, twinOf, mapBox, registerPanel, closeOtherPanels, state } from "./ctx.js";
 import { PREVIEW_ID, FEW_VALUES, geometryNoun, legendField, isCodeLike } from "./core.js";
 
-export const FILTER_PANEL_VERSION = "2.0";   // 2.0: "Show only": rules read as a sentence, legend field first, tick boxes for few values, no chart for codes, counts with a noun, Done keeps. 1.1: 3D. 1.0: AtlasLab 5.0's plain panel
+export const FILTER_PANEL_VERSION = "2.2";   // 2.2: the other view's copy is found at Done, also while that view is hidden (2.1 missed it, so a 2D filter wasn't in 3D). 2.1: a filter shows in 2D and 3D, on the app's own layers too; the panel stays open when switching. 2.0: "Show only": rules read as a sentence, legend field first, tick boxes for few values, no chart for codes, counts with a noun, Done keeps. 1.1: 3D. 1.0: AtlasLab 5.0's plain panel
 export { ATLAS_FILTER_VERSION };
 const FILTER_TYPES = new Set(["feature", "csv", "geojson", "ogc-feature", "wfs"]);
 const BINS = 20;
@@ -50,7 +50,6 @@ panel.innerHTML = `
     <div class="fp-conds"></div>
     <button type="button" class="secondary" data-act="add">${S.filterAddRule}</button>
     <p class="hint" style="margin-top:12px">${S.filterHint}</p>
-    <p class="hint fp-3d" hidden></p>
   </div>
   <div class="p-foot"><button type="button" class="foot-about" data-act="about">${S.aboutThis}</button>
     <button type="button" class="secondary" data-act="clear">${S.filterClearAll}</button><button type="button" class="primary" data-act="done">${S.filterDone}</button></div>`;
@@ -63,6 +62,8 @@ function placePanel() {
   panel.style.maxHeight = Math.max(240, b.bottom - b.top - 20) + "px";
 }
 export const filterOpen = () => !panel.hidden;
+/** The id of the layer the panel is open on, or null. */
+export const filterLayerId = () => (st && st.layer ? st.layer.id : null);
 export function repositionFilter() { if (!panel.hidden) placePanel(); }
 
 // ---------------------------------------------------------------- fields and their values
@@ -141,12 +142,12 @@ export async function openFilter(l) {
   st = { layer: l, all, fields: offered, legend: li >= 0 ? legend : null, original, base: parsed.base, conditions: parsed.conditions, match: parsed.match,
     allOps: false, layerView: null, FeatureFilter: null, total: null, shown: null, countSeq: 0, previewTimer: 0, values: new Map(), stats: new Map(),
     chartUpdaters: [], opener: document.activeElement, geometryType: l.geometryType };
-  const m = map2d(), twin = isData(l) && m ? m.findLayerById(l.id) : null;
-  st.twin = twin && twin !== l ? twin : null;
+  // The same layer in the other view (2.1): MapMaker's 2D and 3D maps hold copies of each layer with the same id. Done
+  // sets the filter on both, so it shows in 2D and 3D, and the 2D map (the one MapMaker saves) always has it.
+  // (found again at Done: the 3D map may not exist yet, and a lookup by the 3D view missed it while 2D was on screen)
   q("#fpH").textContent = t("filterTitle", { layer: l.title || "" });
   q(".fp-intro").textContent = S.filterIntro;
   q(".fp-base").hidden = !st.base;
-  const note = q(".fp-3d"); note.hidden = isData(l); note.textContent = v.type === "3d" ? S.filter3dOnly : S.filter2dOnly;
   q(".fp-conds").replaceChildren(Object.assign(document.createElement("p"), { className: "fp-note", textContent: S.filterLoading }));
   placePanel(); panel.hidden = false; q("#fpH").focus();
   const mine = st;
@@ -428,7 +429,7 @@ function finish() {
  */
 export function done(quiet) {
   if (!st) return;
-  const l = st.layer, full = fullWhere(), twin = st.twin;
+  const l = st.layer, full = fullWhere(), twin = twinOf(l);
   const unfinished = st.conditions.some((c) => !conditionComplete(c, st.all) && (c.value || c.value2 || (c.values && c.values.length)));
   const filtered = !!full && full !== st.base;
   const msg = unfinished ? S.filterUnfinished
