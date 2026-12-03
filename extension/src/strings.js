@@ -23,9 +23,9 @@ export const S = {
 
   // Add data and Change style (AtlasLab 5.0 wording)
   dataLooksGood: "Looks good. Here's how we'll map it.",
-  dataSummary: "Found {n} points · {num} number columns, {cat} category columns.",
-  dataSummaryAreas: "Found {n} areas · {num} number columns, {cat} category columns.",
-  dataSkipped: "{n} row(s) skipped because their latitude or longitude wasn't usable.",
+  dataSummary: "Found {n} places.", dataSummaryOne: "Found 1 place.", dataSummaryAreas: "Found {n} areas.", dataSummaryAreasOne: "Found 1 area.",
+  dataSkipped: "{n} row(s) skipped because their latitude or longitude wasn't usable. Latitude only goes from -90 to 90: are your latitude and longitude the right way round?",
+  dataSkippedTop: "Skipped {n} row(s) above the headings.",
   mapStyle: "Map style",
   layerName: "Layer name",
   points: "Points", areas: "Areas",
@@ -37,18 +37,35 @@ export const S = {
   styleChanged: "Changed the style of “{title}”.",
   styleCantChange: "This layer's style can't be changed here.",
   livePreview: "Live preview: the map updates as you change options.",
-  colorBy: "Colour points by", sizeBy: "Size points by", labelBy: "Label points with",
-  colorByArea: "Colour areas by", shadeByArea: "Shade areas by", labelByArea: "Label areas with",
+  colorBy: "Colour each point by its", shadeBy: "Shade each point by its", sizeBy: "Make points bigger for more", labelBy: "Show names on the map", labelFrom: "Names from",
+  colorByArea: "Colour each area by its", shadeByArea: "Shade each area by its", labelByArea: "Show names on the map",
   styleSimple: "Locations", styleSimpleHint: "Just points on a map",
   styleCategorical: "By type", styleCategoricalHint: "e.g. tree species, land use, survey answers",
-  styleGraduated: "By size", styleGraduatedHint: "e.g. tree height, traffic counts, noise in dB",
+  styleGraduated: "By size", styleGraduatedHint: "which place has the most? e.g. tree height, litter counts, noise in dB",
   styleNumericColorSize: "Colour & size", styleNumericColorSizeHint: "two numbers together, e.g. depth as colour, magnitude as size",
   styleCategoricalSize: "Type & size", styleCategoricalSizeHint: "e.g. species as colour, height as size",
-  stylePie: "Pie charts", stylePieHint: "e.g. litter surveys, species counts in a quadrat",
+  stylePie: "Pie charts", stylePieHint: "what makes up each total? e.g. the kinds of litter found at each site",
   styleAreaSimple: "Areas", styleAreaSimpleHint: "Each area in one colour",
   styleAreaType: "By type", styleAreaTypeHint: "A colour for each type, e.g. continent or income group",
   styleAreaColor: "By number", styleAreaColorHint: "Shade each area by a number: darker for more",
   styleNeeds: "Your data doesn't have the columns this style needs",
+  needWords: "Needs a column of types", needNumber: "Needs a number column", needNumbers: "Needs {n} number columns",
+  needWordsNumber: "Needs types and a number",
+  needsNote: "Greyed-out styles need columns your file doesn't have: types are words that sort places into groups (such as tree species); numbers are counts or measurements.",
+  // short words on each style card (0.7.0)
+  cardSimple: "Just where things are", cardCategorical: "A colour for each type", cardGraduated: "Bigger for more",
+  cardNumericColorSize: "Two numbers at once", cardCategoricalSize: "A type and a number", cardPie: "What makes up each total",
+  cardAreaSimple: "One colour", cardAreaType: "A colour for each type", cardAreaColor: "Shaded by a number",
+  moreOptions: "More options: shape, colour, size, 3D",
+  // before choosing a file (0.7.0)
+  addTitle: "Add your own data", fileNeeds: "Your file needs:",
+  fileNeedsCsv: "to be a CSV file. From Google Sheets: File › Download › Comma-separated values (.csv). From Excel: File › Save As › CSV.",
+  fileNeedsHeadings: "a heading for each column in row 1",
+  fileNeedsRows: "one row for each place",
+  fileNeedsWhere: "a Latitude and a Longitude column, or a column with each place's country",
+  chooseFile: "Choose a CSV file", exampleFile: "Download an example file", exampleFileName: "litter-survey-example.csv",
+  exampleFileNote: "The example is a litter survey at eight places on the National Mall in Washington, DC (the numbers are made up, for practice).",
+  orDrop: "You can also drop a CSV file onto the map.",
   sumPie: "Each point shows a pie chart of {n} number columns, sized by their total.",
   sumColorSize: "Each point shaded by {color}, sized by {size}.",
   sumTypeSize: "Each point coloured by {color}, sized by {size}.",
@@ -63,11 +80,11 @@ export const S = {
   sumColumns: "In 3D, columns show {size}.",
   pieColumns: "Columns in each pie",
   pieColumnsHint: "Choose {min} to {max}. Each pie is sized by the total of the columns chosen.",
-  swapLatLon: "Swap latitude and longitude",
-  swappedLatLon: "Swapped latitude and longitude: {n} points.",
-  swapNoPoints: "Swapping them would leave no points on the map, so they're as they were.",
-  addedPoints: "Added {n} point(s). To keep them, save the map (signed in), or keep your CSV file to add them again.",
-  addedAreas: "Added {n} area(s). To keep them, save the map (signed in), or keep your CSV file to add them again.",
+  addedColumns: "Switch to 3D to see them as columns.",
+  addedPointsOne: "Added 1 place. Show only (in Map layers) can pick out some of your data. To keep it, save the map (signed in), or keep your CSV file to add it again.",
+  addedAreasOne: "Added 1 area. To keep it, save the map (signed in), or keep your CSV file to add it again.",
+  addedPoints: "Added {n} places. Show only (in Map layers) can pick out some of them. To keep them, save the map (signed in), or keep your CSV file to add them again.",
+  addedAreas: "Added {n} areas. Show only (in Map layers) can pick out some of them. To keep them, save the map (signed in), or keep your CSV file to add them again.",
   layerFailed: "Couldn't add “{title}”.",
   pickLatLon: "We couldn't find latitude and longitude columns. Which columns hold them? If one column holds both (copied from the Coordinates tool, say), choose it in both boxes.",
   latColumn: "Latitude column", lonColumn: "Longitude column", useColumns: "Use these columns",
@@ -87,7 +104,7 @@ export const S = {
   csvNoHeading: "Column {n} has no heading. Every column needs a name in row 1.",
   csvNoRows: "There's no data under the headings. Add at least one row.",
   csvTooMany: "That's {n} rows. This app can map up to {max}. Try a smaller file.",
-  csvNoCoords: "None of the rows had usable coordinates. Use latitude and longitude columns in decimal degrees (51.5 and -0.12) or with N, S, E or W (51.5N and 0.12W), or one column of coordinates copied from the Coordinates tool.",
+  csvNoCoords: "None of the rows had usable coordinates. Latitude only goes from -90 to 90: are your latitude and longitude the right way round? Use latitude and longitude columns in decimal degrees (51.5 and -0.12, or -33.9 and 18.4) or with N, S, E or W (51.5N and 0.12W), or one column of coordinates copied from the Coordinates tool.",
 
   // Show only (the filter). Based on AtlasLab 5.0's plain Filter panel, reworded after the persona review of Dec 2026.
   kicker: "AtlasTools · pilot",
@@ -141,6 +158,10 @@ export const STYLE_TEXT = {
   graduated: ["styleGraduated", "styleGraduatedHint"], numeric_color_size: ["styleNumericColorSize", "styleNumericColorSizeHint"],
   categorical_size: ["styleCategoricalSize", "styleCategoricalSizeHint"], pie_chart: ["stylePie", "stylePieHint"]
 };
+/** The short words shown on each style card (0.7.0), for points and for areas. */
+export const CARD_TEXT = { simple: "cardSimple", categorical: "cardCategorical", graduated: "cardGraduated", numeric_color_size: "cardNumericColorSize",
+  categorical_size: "cardCategoricalSize", pie_chart: "cardPie" };
+export const CARD_TEXT_AREAS = { simple: "cardAreaSimple", categorical: "cardAreaType", area_color: "cardAreaColor" };
 export const STYLE_TEXT_AREAS = { simple: ["styleAreaSimple", "styleAreaSimpleHint"], categorical: ["styleAreaType", "styleAreaTypeHint"], area_color: ["styleAreaColor", "styleAreaColorHint"] };
 
 /**
@@ -154,3 +175,16 @@ export function t(key, params) {
   for (const k of Object.keys(params || {})) s = s.split("{" + k + "}").join(String(params[k]));
   return s;
 }
+
+// 0.7.0: US spelling when the browser is set to US English (MapMaker's students); British spelling otherwise.
+/**
+ * Text in US spelling: colour to color, grey to gray.
+ * @param {string} text
+ * @returns {string}
+ */
+export function usSpelling(text) {
+  return String(text).replace(/olour/g, "olor").replace(/Grey/g, "Gray").replace(/grey/g, "gray");
+}
+const browserLang = (typeof navigator !== "undefined" && (navigator.languages && navigator.languages[0] || navigator.language)) || "";
+export const US_SPELLING = /^en-US$/i.test(browserLang);
+if (US_SPELLING) for (const k of Object.keys(S)) if (typeof S[k] === "string") S[k] = usSpelling(S[k]);

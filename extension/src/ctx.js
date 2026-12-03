@@ -117,11 +117,26 @@ export const $ = (sel) => root.querySelector(sel);
 
 let toastTimer = 0;
 /** A short message: in a polite live region, or an assertive one for problems. */
-export function toast(msg, isError) {
+/**
+ * A message above the app's toolbar. It goes after a few seconds, unless sticky: then it stays, with a Close button, until
+ * it is closed or another message replaces it (0.7.0: the message after adding data, which students missed).
+ * @param {string} msg
+ * @param {boolean} [isError]
+ * @param {boolean} [sticky]
+ */
+export function toast(msg, isError, sticky) {
   const el = isError ? $(".alert") : $(".toast"), other = isError ? $(".toast") : $(".alert");
-  other.textContent = ""; other.classList.remove("show");
-  el.textContent = msg; el.classList.add("show");
-  clearTimeout(toastTimer); toastTimer = setTimeout(() => { el.classList.remove("show"); el.textContent = ""; }, isError ? 9000 : 5000);
+  other.textContent = ""; other.classList.remove("show", "sticky");
+  clearTimeout(toastTimer);
+  el.classList.toggle("sticky", !!sticky);
+  if (sticky) {
+    const text = document.createElement("span"); text.textContent = msg;
+    const x = document.createElement("button"); x.type = "button"; x.className = "toast-x"; x.textContent = S.close;
+    x.addEventListener("click", () => { el.classList.remove("show", "sticky"); el.textContent = ""; });
+    el.replaceChildren(text, x);
+  } else el.textContent = msg;
+  el.classList.add("show");
+  if (!sticky) toastTimer = setTimeout(() => { el.classList.remove("show"); el.textContent = ""; }, isError ? 9000 : 5000);
 }
 /** Where messages and the Add data panel go: the map's area, clear of MapMaker's bottom toolbar. */
 export function mapBox() {

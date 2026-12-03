@@ -1,4 +1,4 @@
-# AtlasTools — pilot browser extension (v0.6.0)
+# AtlasTools — pilot browser extension (v0.7.0)
 
 A browser extension for **Chrome, Edge and Safari**, for a pilot with selected schools, distributors and colleagues. It
 adds two things to **any ArcGIS Atlas app** (National Geographic MapMaker, or a distributor's own Atlas app), inside the
@@ -7,9 +7,21 @@ app's own panels. An experimental pilot; not an official Esri or National Geogra
 - **Add data** (the **AtlasTools | Add data** button at the end of the bottom toolbar, MapMaker's **Add layer** window →
   **My data (CSV)**, or drop a CSV file on the map): AtlasLab 5.0's Add
   data panel. Style cards (Locations, By type, By size, Colour & size, Type & size, Pie charts), the columns each style
-  uses, shape, colour, colour ramps, size, labels, swapping latitude and longitude, rows placed **by country** (as a
-  point or the country's outline), and **Show as columns in 3D**. Up to 1,000 rows and 10 MB, with a live preview.
-  A spreadsheet layer has **Change style**.
+  uses, shape, colour, colour ramps, size, names on the map, rows placed **by country** (as a point or the country's
+  outline), and **Show as columns in 3D**. Up to 1,000 rows and 10 MB, with a live preview. A spreadsheet layer has
+  **Change style**. Since 0.7.0 (a persona review, Dec 2026):
+  - A first step says what a file needs (headings in row 1, a row per place, latitude and longitude or a country, how
+    to get a CSV from Google Sheets or Excel) and offers an example file (a made-up litter survey on the National
+    Mall, made in the page: nothing is downloaded).
+  - Then: "Found 15 places", the map style (each card says what it shows, or what a greyed-out card needs), the
+    columns as sentences ("Make points bigger for more [Cans ▾]"), **Show names on the map** (on at first for files
+    of up to 30 places with a name column), the layer name, and **More options** (shape, colour, size, 3D columns).
+  - It doesn't start by colouring places by a column with a different word in every row (a site name, a country code).
+  - No **Swap latitude and longitude** button (as AtlasLab 5.0.0-beta.79): points that land somewhere unexpected are a
+    moment to work out why. The messages ask "are your latitude and longitude the right way round?"
+  - Spreadsheets as schools download them (AtlasLab CSV 3.8): thousands separators, N/A cells, notes above the headings.
+  - The message after adding stays until closed, and points to Show only (and to 3D for columns).
+  - Colour names show on the colour swatches; US English browsers see "color" and "gray".
 - **Show only** (a filter; in the Map layers panel, on any feature layer, MapMaker's own or the student's). Each rule
   reads as a sentence: "Show areas where [Biome name ▾] [is one of ▾] [✓ Tropical … ✓ Mangroves]".
   - It starts on the field the layer's legend uses, with tick boxes when a field has 30 values or fewer, so students
@@ -31,7 +43,7 @@ Both panels say **AtlasTools · pilot** at the top, so it's clear they aren't pa
 Spreadsheet layers, their filters and their columns carry into MapMaker's 3D view. Since 0.5.0, Add data, Change style
 and Show only also work in 3D: the preview is drawn on the 3D map, and the change is made to the 2D layer (the one
 MapMaker saves) and copied to 3D at once. A filter on one of MapMaker's own layers belongs to the view it was set in.
-**0.5.0 (3D editing, any Atlas app) has not been tested live yet.** Its text is in English only.
+**0.5.0 to 0.7.0 (3D editing, any Atlas app, the placement of the buttons, the new Add data panel) have not been tested live yet;** the Add data panel is checked in a simulated page (`npm run test:panel`). Its text is in English only.
 
 **For schools:** it collects nothing, stores nothing and sends nothing (see [PRIVACY.md](PRIVACY.md)). The guide for
 school IT teams is [SCHOOLS.md](SCHOOLS.md). Building the Safari version: [SAFARI.md](SAFARI.md).
@@ -44,8 +56,8 @@ Version 0.4.1 renamed the extension AtlasTools (it was MapMaker Add Data in 0.4.
 
 | File | For |
 |---|---|
-| `packages/atlastools-chromium-v0.6.0.zip` | Chrome Web Store and Microsoft Edge Add-ons (the same package works in both); also Load unpacked for testing |
-| `packages/atlastools-safari-v0.6.0.zip` | Apple's Safari packager (Xcode or App Store Connect) |
+| `packages/atlastools-chromium-v0.7.0.zip` | Chrome Web Store and Microsoft Edge Add-ons (the same package works in both); also Load unpacked for testing |
+| `packages/atlastools-safari-v0.7.0.zip` | Apple's Safari packager (Xcode or App Store Connect) |
 
 For a teacher's own test on Chrome or Edge: unzip the Chromium package, open `chrome://extensions` (or
 `edge://extensions`), turn on Developer mode, click **Load unpacked** and choose the folder. Students on managed devices
@@ -89,19 +101,19 @@ Shown in the About box (Add data panel → About AtlasTools).
 
 | Part | Version |
 |---|---|
-| Extension | 0.6.0 |
-| Add data panel | 0.5 |
+| Extension | 0.7.0 |
+| Add data panel | 0.6 |
 | Show only panel (filter) | 2.0 |
 | Places in the app's panels | 3.0 |
 | Spreadsheet layers in 3D | 1.3 |
 | Columns in 3D (as AtlasLab 5.0) | 0.4 |
-| Spreadsheet import (AtlasLab `lib/csv.js`) | 3.7 |
+| Spreadsheet import (AtlasLab `lib/csv.js`) | 3.8 |
 | Filter conditions (AtlasLab `lib/filter.js`) | 1.5 |
 | Countries (AtlasLab `lib/countries.js`) | 1.0 |
 
 ## Developing
 
 `npm install`, `npm run build` (writes `dist/atlastools.js`; the build fails if the code contains evaluated text,
-storage, cookies or tracking calls), `npm test` (the pure parts: filters, limits, 3D copies, messages, no storage or
-network calls), `npm run package` (the store packages). The vendored AtlasLab files are listed in
+storage, cookies or tracking calls), `npm test` (the pure parts: filters, limits, 3D copies, messages, the example file, no storage or
+network calls), `npm run test:panel` (the Add data panel in a simulated page, British and US English), `npm run package` (the store packages). The vendored AtlasLab files are listed in
 `vendor/atlaslab/SOURCE.md`.

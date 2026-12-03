@@ -1,6 +1,6 @@
 {
   "name": "atlastools-extension",
-  "version": "0.6.0",
+  "version": "0.7.0",
   "description": "AtlasTools pilot browser extension (Chrome, Edge, Safari)",
   "directories": {
     "test": "tests"
@@ -8,12 +8,14 @@
   "scripts": {
     "build": "node build.mjs",
     "test": "node tests/core.test.mjs",
-    "package": "node build.mjs --package"
+    "package": "node build.mjs --package",
+    "test:panel": "node tests/add-data-sim.mjs en-GB && node tests/add-data-sim.mjs en-US"
   },
   "author": "",
   "license": "ISC",
   "devDependencies": {
-    "esbuild": "^0.25.12"
+    "esbuild": "^0.25.12",
+    "jsdom": "^24.1.3"
   },
   "type": "module",
   "private": true

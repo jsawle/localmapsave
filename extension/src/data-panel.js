@@ -1,28 +1,35 @@
 // ============================================================ Add data and Change style
 // A port of AtlasLab 5.0's Add data panel (src/csv-import.js) using 5.0's own pure code (vendor/atlaslab): styles, the
-// columns each style uses, pie columns, shape, colour, colour ramps (and reversing them), size, labels, swapping latitude
-// and longitude, placing rows by country (as a point or the country's outline), and Change style for a spreadsheet layer
-// already on the map. A side panel, not a modal, so the live preview on the map stays in view.
+// columns each style uses, pie columns, shape, colour, colour ramps (and reversing them), size, labels, placing rows by
+// country (as a point or the country's outline), and Change style for a spreadsheet layer already on the map. A side panel,
+// not a modal, so the live preview on the map stays in view.
+// 0.6 (from a persona review, Dec 2026): a "Your file needs" step with an example file before choosing a file; the map
+// style first, each card saying what it shows (or what it needs); the columns as sentences; names on the map on by default
+// for small files; layer name next; shape, colour, size and 3D in More options. No Swap latitude and longitude button
+// (as AtlasLab 5.0.0-beta.79): points that land somewhere unexpected are a moment to work out why.
 
 import { DATA_STYLES, COLOR_RAMPS, PALETTE_HEX, SHAPES, PIE_MIN, PIE_MAX, readCsv, buildLayerData, styleAvailable, pickAutoStyle,
   pickAutoFields, buildLayerDef, stateFromLayerDef, pieFields, aliasOf, isAreas } from "../vendor/atlaslab/csv.js";
 import { dataDefToOperationalLayer, operationalLayerToDataDef, DATA_LAYER_PREFIX } from "../vendor/atlaslab/doc.js";
 import { countryIndex, detectCountryColumn, matchRows, normCountry, simplifyRings, insidePoint } from "../vendor/atlaslab/countries.js";
 import { COUNTRIES } from "../vendor/atlaslab/countries-data.js";
-import { S, STYLE_TEXT, STYLE_TEXT_AREAS, t } from "./strings.js";
+import { S, STYLE_TEXT, STYLE_TEXT_AREAS, CARD_TEXT, CARD_TEXT_AREAS, t } from "./strings.js";
 import { root, $, toast, activeView, map2d, layersFromOps, insertIndex, zoomToFeatures, mapBox, mapJson, registerPanel, closeOtherPanels, state } from "./ctx.js";
-import { PREVIEW_ID, MAX_CSV_BYTES, MAX_ROWS } from "./core.js";
+import { PREVIEW_ID, MAX_CSV_BYTES, MAX_ROWS, EXAMPLE_CSV } from "./core.js";
 import { make3dLayer, syncNow } from "./scene-sync.js";
 
-export const PANEL_VERSION = "0.5";   // 0.5: "AtlasTools · pilot" at the top. 0.4: works in MapMaker's 3D view too (preview on the 3D map; the layer is added to the 2D map, which MapMaker saves). 0.3: Show as columns in 3D. 0.2: AtlasLab 5.0 parity (styles, shape, colour, ramps, size, pie columns, swap, countries, Change style)
+export const PANEL_VERSION = "0.6";   // 0.6: the file-needs step and example file, sentences, names on the map, More options, no Swap. 0.5: "AtlasTools · pilot" at the top. 0.4: works in MapMaker's 3D view too (preview on the 3D map; the layer is added to the 2D map, which MapMaker saves). 0.3: Show as columns in 3D. 0.2: AtlasLab 5.0 parity (styles, shape, colour, ramps, size, pie columns, swap, countries, Change style)
 const COUNTRY_LAYER = "https://services.arcgis.com/P3ePLMYs2RVChkJx/arcgis/rest/services/World_Countries_(Generalized)/FeatureServer/0";
 const COLOUR_NAMES = S.colourNames.split(","), SHAPE_NAMES = S.shapeNames.split(",");
-const FIELD_LABEL = { color: "colorBy", size: "sizeBy", label: "labelBy" };
-const NONE = "__none__";
+const FIELD_LABEL = { color: "colorBy", size: "sizeBy" };
 const hexToRgb = (h) => { const n = parseInt(h.slice(1), 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255]; };
 
 let st = null;          // the panel's settings (5.0's addState)
 let pending = null;     // a parsed file waiting for its coordinate or country column
+let skippedTop = 0;     // note rows above the headings in the file being added
+let chooseFile = null;  // opens the browser's file chooser (main.js)
+const NAMES_DEFAULT_MAX = 30;   // names on the map are on at first for files with up to this many places
+const NAME_COLUMN_RE = /name|site|place|title|label|location|school|city|town|country/i;
 let previewTimer = 0, previewSeq = 0;
 let countryIx = null; const countryGeoms = new Map();
 const cIndex = () => countryIx || (countryIx = countryIndex(COUNTRIES));
@@ -34,6 +41,14 @@ panel.innerHTML = `
   <div class="p-head"><div><p class="kicker">${S.kicker}</p><h2 id="dpH" tabindex="-1"></h2></div><button type="button" class="icon-btn" data-x aria-label="${S.close}">✕</button></div>
   <div class="p-body">
     <p class="err" role="alert"></p>
+    <div class="intro" hidden>
+      <p class="needs-h">${S.fileNeeds}</p>
+      <ul class="needs"><li>${S.fileNeedsHeadings}</li><li>${S.fileNeedsRows}</li><li>${S.fileNeedsWhere}</li><li>${S.fileNeedsCsv}</li></ul>
+      <div class="intro-btns"><button type="button" class="primary" data-act="choose">${S.chooseFile}</button>
+        <button type="button" class="secondary" data-act="example">${S.exampleFile}</button></div>
+      <p class="hint">${S.exampleFileNote} ${S.orDrop}</p>
+      <p class="hint">${S.staysHere}</p>
+    </div>
     <div class="ll" hidden>
       <p>${S.pickLatLon}</p>
       <label>${S.latColumn}<select data-f="lat"></select></label>
@@ -48,18 +63,20 @@ panel.innerHTML = `
       <div class="country" hidden><p class="countrySummary"></p>
         <div class="seg" role="group" aria-label="${S.countryShowAs}"><span class="seg-l">${S.countryShowAs}</span>
           <button type="button" data-act="asPoint" aria-pressed="true">${S.countryAsPoint}</button><button type="button" data-act="asArea" aria-pressed="false">${S.countryAsArea}</button></div></div>
-      <div class="swapRow"><button type="button" class="secondary" data-act="swap">${S.swapLatLon}</button></div>
-      <label class="name">${S.layerName}<input type="text" data-f="title" maxlength="120"></label>
       <h3>${S.mapStyle}</h3>
       <div class="style-grid"></div>
+      <p class="hint needsNote"></p>
       <p class="hint styleDesc"></p>
       <div class="fieldRows"></div>
-      <h3 class="symH"></h3>
+      <label class="name">${S.layerName}<input type="text" data-f="title" maxlength="120"></label>
+      <details class="more"><summary>${S.moreOptions}</summary>
       <div class="sym-row shapeRow"><span class="sym-label" id="shapeL">${S.shape}</span><div class="row shapes" role="group" aria-labelledby="shapeL"></div></div>
       <div class="sym-row colorRow"><span class="sym-label" id="colourL">${S.colour}</span><div class="row swatches" role="group" aria-labelledby="colourL"></div></div>
       <div class="sym-row rampRow"><span class="sym-label" id="rampL">${S.ramp}</span><div class="row ramps" role="group" aria-labelledby="rampL"></div></div>
       <div class="sym-row rampRevRow"><label class="inline"><input type="checkbox" data-f="rampReverse"> ${S.rampReverse}</label></div>
       <div class="sym-row sizeRow"><label class="sym-label" for="dpSize">${S.size}</label><input type="range" id="dpSize" data-f="size" min="6" max="28" value="12"><span class="sizeVal">12 px</span></div>
+      <div class="col3dWrap"></div>
+      </details>
       <p class="cfg" aria-live="polite"></p>
       <p class="hint">${S.livePreview}</p>
       <p class="hint">${S.staysHere}</p>
@@ -83,9 +100,26 @@ export function repositionPanel() { if (!panel.hidden) placePanel(); }
 function heading(text) { q("#dpH").textContent = text; }
 function showError(msg) {
   restoreEdited(); st = null; removePreview();
-  show(); heading(S.addData);
-  q(".err").textContent = msg; q(".ll").hidden = true; q(".controls").hidden = true; q('[data-act="submit"]').disabled = true;
+  show(); heading(S.addTitle);
+  q(".err").textContent = msg; q(".ll").hidden = true; q(".controls").hidden = true; q(".intro").hidden = false; q('[data-act="submit"]').disabled = true;
   q("#dpH").focus();
+}
+/**
+ * Add data's first step (0.6): what a file needs, the example file, and Choose a CSV file.
+ * @param {() => void} choose opens the browser's file chooser
+ */
+export function openAddData(choose) {
+  chooseFile = choose;
+  restoreEdited(); st = null; pending = null; removePreview();
+  show(); heading(S.addTitle);
+  q(".err").textContent = ""; q(".ll").hidden = true; q(".controls").hidden = true; q(".intro").hidden = false;
+  q('[data-act="submit"]').disabled = true; q('[data-act="submit"]').textContent = S.addToMap;
+  q('[data-act="choose"]').focus();
+}
+function downloadExample() {
+  const url = URL.createObjectURL(new Blob([EXAMPLE_CSV], { type: "text/csv" }));
+  const a = document.createElement("a"); a.href = url; a.download = S.exampleFileName; root.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 10000);
 }
 
 /** Read a CSV file and go on to the next step: style it, place it by country, or ask which columns to use. */
@@ -96,6 +130,7 @@ export async function addCsvFile(file) {
   if (file.size > MAX_CSV_BYTES) { toast(S.tooBig, true); return; }
   const parsed = readCsv(await file.text(), MAX_ROWS);
   if (!parsed.ok) { showError(t(parsed.code, parsed.params)); return; }
+  skippedTop = parsed.skippedTop || 0;
   if (parsed.latIdx < 0 || parsed.lonIdx < 0) {
     const d = detectCountryColumn(parsed.header, parsed.rows, cIndex());
     if (d.idx >= 0 && await continueCountry(file.name, parsed, d.idx, "point")) return;
@@ -107,12 +142,33 @@ function showPicker(name, parsed) {
   restoreEdited(); st = null; removePreview();
   pending = { name, parsed };
   show(); heading(S.addData);
-  q(".err").textContent = ""; q(".controls").hidden = true; q('[data-act="submit"]').disabled = true; q(".ll").hidden = false;
+  q(".err").textContent = ""; q(".controls").hidden = true; q(".intro").hidden = true; q('[data-act="submit"]').disabled = true; q(".ll").hidden = false;
   const opts = parsed.header.map((h, i) => [String(i), h]);
   fill(fld("lat"), opts, String(parsed.latIdx >= 0 ? parsed.latIdx : 0));
   fill(fld("lon"), opts, String(parsed.lonIdx >= 0 ? parsed.lonIdx : Math.min(1, opts.length - 1)));
   fill(fld("country"), opts, "0");
   fld("lat").focus();
+}
+/**
+ * Type columns where places share a type. A column with a different word in every row (a site's name, a country code)
+ * would give every place its own colour, so the panel doesn't start with one (0.6).
+ * @param {object} s the panel's settings
+ * @returns {string[]}
+ */
+function sharedTypeColumns(s) {
+  const n = s.features.length;
+  return (s.categoricalText || s.categorical).filter((c) => new Set(s.features.map((f) => f.attributes[c])).size < n || n < 3);
+}
+function autoStyle(s) {
+  const style = pickAutoStyle(s);
+  if (isAreas(s) || !(style.id === "categorical" || style.id === "categorical_size") || sharedTypeColumns(s).length) return style;
+  return DATA_STYLES.find((x) => x.id === "graduated" && styleAvailable(x, s)) || DATA_STYLES.find((x) => x.id === "simple");
+}
+function autoFields(style, s) {
+  const c = pickAutoFields(style, s);
+  const shared = sharedTypeColumns(s);
+  if ((style.id === "categorical" || style.id === "categorical_size") && c.color && !shared.includes(c.color) && shared.length) c.color = shared[0];
+  return c;
 }
 function freshSymbols() { return { shape: "esriSMSCircle", color: hexToRgb(PALETTE_HEX[0]), size: 12, ramp: "blue" }; }
 function continueCsv(name, parsed, latIdx, lonIdx) {
@@ -120,7 +176,8 @@ function continueCsv(name, parsed, latIdx, lonIdx) {
   if (!data.ok) { showError(t(data.code, data.params)); return; }
   restoreEdited();
   st = data; st.src = { name, parsed, latIdx, lonIdx };
-  st.symbolChoices = freshSymbols(); st.style = pickAutoStyle(st); st.fieldChoices = pickAutoFields(st.style, st);
+  st.symbolChoices = freshSymbols(); st.style = autoStyle(st); st.fieldChoices = autoFields(st.style, st);
+  namesByDefault(st);
   st.title = String(name).replace(/\.(csv|txt)$/i, "").replace(/_+/g, " ").trim() || "My data";
   removePreview(); render(); show(); q("#dpH").focus(); preview(true);
 }
@@ -151,12 +208,13 @@ function placeCountries(country, first) {
   const geometryOf = (r) => { const g = match.isoOf[r] ? countryGeoms.get(match.isoOf[r]) : null; return !g ? null : shape === "area" ? { rings: g.rings } : { x: g.point[0], y: g.point[1] }; };
   const data = buildLayerData(name, parsed, -1, -1, { geometryOf, keyIdx: country.idx });
   if (!data.ok) { showError(t(data.code, data.params)); return; }
-  const keep = !first && st ? { symbolChoices: st.symbolChoices, title: st.title } : null;
+  const keep = !first && st ? { symbolChoices: st.symbolChoices, title: st.title, label: st.fieldChoices.label, labelField: st.labelField } : null;
   restoreEdited();
   st = data; st.country = country;
   st.symbolChoices = keep ? keep.symbolChoices : freshSymbols();
   st.title = keep ? keep.title : String(name).replace(/\.(csv|txt)$/i, "").replace(/_+/g, " ").trim() || "My data";
-  st.style = pickAutoStyle(st); st.fieldChoices = pickAutoFields(st.style, st);
+  st.style = autoStyle(st); st.fieldChoices = autoFields(st.style, st);
+  if (keep) { st.fieldChoices.label = keep.label; st.labelField = keep.labelField; } else namesByDefault(st);
   removePreview(); render(); show(); if (first) q("#dpH").focus(); preview(true);
 }
 function countrySummary(country) {
@@ -185,6 +243,18 @@ export function editLayer(layer) {
   shown.visible = false;
   render(); show(); q("#dpH").focus(); preview(false);
 }
+/**
+ * Names on the map: on at first for small files with a column of names (0.6), so students see which point is which.
+ * @param {object} s the panel's settings
+ */
+function namesByDefault(s) {
+  const cols = labelColumns(s);
+  s.labelField = cols.find((n) => NAME_COLUMN_RE.test(n) || NAME_COLUMN_RE.test(aliasOf(s, n))) || cols.find((n) => (s.categoricalText || s.categorical).includes(n)) || cols[0] || null;
+  if (s.features.length <= NAMES_DEFAULT_MAX && s.labelField && cols.some((n) => n === s.labelField && (NAME_COLUMN_RE.test(n) || NAME_COLUMN_RE.test(aliasOf(s, n))))) s.fieldChoices.label = s.labelField;
+}
+function labelColumns(s) {
+  return s.fields.filter((f) => f.type !== "esriFieldTypeOID" && f.name !== "_pieTotal" && !s.coordNames.includes(f.name)).map((f) => f.name);
+}
 function restoreEdited() { if (st && st.editing) st.editing.shown.visible = st.editing.shownVisible; }
 
 // ---------------------------------------------------------------- drawing the panel
@@ -199,58 +269,97 @@ function render() {
   heading(editing ? t("changeStyleTitle", { title: st.title }) : S.dataLooksGood);
   q('[data-act="submit"]').textContent = editing ? S.applyStyle : S.addToMap;
   q('[data-act="submit"]').disabled = false;
-  q(".err").textContent = ""; q(".ll").hidden = true; q(".controls").hidden = false;
+  q(".err").textContent = ""; q(".ll").hidden = true; q(".intro").hidden = true; q(".controls").hidden = false;
   q(".country").hidden = !country;
   if (country) {
     q(".countrySummary").textContent = countrySummary(country);
     q('[data-act="asPoint"]').setAttribute("aria-pressed", String(country.shape !== "area"));
     q('[data-act="asArea"]').setAttribute("aria-pressed", String(country.shape === "area"));
   }
-  q(".swapRow").hidden = editing || !st.src || st.swappable === false;
   q(".name").hidden = editing; fld("title").value = st.title || "";
-  let s = t(areas ? "dataSummaryAreas" : "dataSummary", { n: st.features.length, num: st.numeric.length, cat: (st.categoricalText || st.categorical).length });
+  const n = st.features.length;
+  let s = t((areas ? "dataSummaryAreas" : "dataSummary") + (n === 1 ? "One" : ""), { n });
+  if (!editing && skippedTop) s += " " + t("dataSkippedTop", { n: skippedTop });
   if (st.dropped && !country) s += " " + t("dataSkipped", { n: st.dropped });
-  q(".summary").textContent = s;
-  q(".symH").textContent = areas ? S.areas : S.points; q(".sizeRow").hidden = areas;
+  q(".summary").textContent = editing ? "" : s; q(".summary").hidden = editing;
+  q(".sizeRow").hidden = areas;
   fld("size").value = st.symbolChoices.size; q(".sizeVal").textContent = st.symbolChoices.size + " px";
   renderStyles(); renderFields(); renderSymbols();
 }
+function needsText(style) {
+  const r = style.requires || {};
+  if (r.minCategorical && r.minNumeric) return S.needWordsNumber;
+  if (r.minCategorical) return S.needWords;
+  return r.minNumeric > 1 ? t("needNumbers", { n: r.minNumeric }) : S.needNumber;
+}
 function renderStyles() {
-  const wrap = q(".style-grid"); wrap.innerHTML = "";
+  const wrap = q(".style-grid"); wrap.innerHTML = ""; let anyGreyed = false;
   for (const style of DATA_STYLES) {
     if (isAreas(st) ? !STYLE_TEXT_AREAS[style.id] : !!style.areas) continue;
     const ok = styleAvailable(style, st);
     const b = document.createElement("button"); b.type = "button"; b.className = "style-card"; b.disabled = !ok;
     b.setAttribute("aria-pressed", String(st.style.id === style.id));
     b.title = ok ? S[styleText(style.id)[1]] : S.styleNeeds;
-    b.innerHTML = '<span class="s-ico" aria-hidden="true"></span><span class="s-name"></span>';
+    b.innerHTML = '<span class="s-ico" aria-hidden="true"></span><span class="s-name"></span><span class="s-what"></span>';
     b.querySelector(".s-ico").textContent = style.icon; b.querySelector(".s-name").textContent = S[styleText(style.id)[0]];
-    if (ok) b.addEventListener("click", () => { st.style = style; st.fieldChoices = { ...pickAutoFields(style, st), label: st.fieldChoices.label }; renderStyles(); renderFields(); renderSymbols(); b.focus(); });
+    // what the style shows, or (greyed out) what it needs, in words on the card (0.6)
+    b.querySelector(".s-what").textContent = ok ? S[(isAreas(st) && CARD_TEXT_AREAS[style.id]) || CARD_TEXT[style.id] || CARD_TEXT_AREAS[style.id]] : needsText(style);
+    if (!ok) anyGreyed = true;
+    if (ok) b.addEventListener("click", () => { st.style = style; st.fieldChoices = { ...autoFields(style, st), label: st.fieldChoices.label }; renderStyles(); renderFields(); renderSymbols(); b.focus(); });
     wrap.appendChild(b);
   }
-  q(".styleDesc").textContent = S[styleText(st.style.id)[0]] + " — " + S[styleText(st.style.id)[1]];
+  q(".needsNote").textContent = anyGreyed ? S.needsNote : ""; q(".needsNote").hidden = !anyGreyed;
+  q(".styleDesc").textContent = S[styleText(st.style.id)[0]] + ": " + S[styleText(st.style.id)[1]];
   // keep focus on the chosen card after re-rendering
   const pressed = wrap.querySelector('[aria-pressed="true"]'); if (pressed && root.activeElement && root.activeElement.classList && root.activeElement.classList.contains("style-card")) pressed.focus();
 }
 function fieldOptions(key) {
   if (key === "size") return st.numeric;
   if (key === "color") return st.style.id === "numeric_color_size" || st.style.id === "area_color" ? st.numeric : st.categorical;
-  return st.fields.filter((f) => f.type !== "esriFieldTypeOID" && f.name !== "_pieTotal" && !st.coordNames.includes(f.name)).map((f) => f.name);
+  return labelColumns(st);
+}
+/** The words before a column choice, so each choice reads as a sentence: "Make points bigger for more [Cans]". */
+function fieldWords(key) {
+  const shade = st.style.id === "numeric_color_size" || st.style.id === "area_color";
+  if (isAreas(st)) return shade ? S.shadeByArea : S.colorByArea;
+  if (key === "color") return shade ? S.shadeBy : S.colorBy;
+  return S[FIELD_LABEL[key]];
+}
+/** Show names on the map: a tick box, then which column the names come from. */
+function labelRow() {
+  const c = st.fieldChoices, cols = labelColumns(st);
+  if (c.label) st.labelField = c.label;
+  if (!st.labelField || !cols.includes(st.labelField)) st.labelField = cols[0] || null;
+  const box = document.createElement("div"); box.className = "labelRow";
+  const lb = document.createElement("label"); lb.className = "inline";
+  const cb = document.createElement("input"); cb.type = "checkbox"; cb.checked = !!c.label;
+  lb.append(cb, document.createTextNode(" " + (isAreas(st) ? S.labelByArea : S.labelBy)));
+  const fl = document.createElement("label"); fl.className = "sentence"; fl.htmlFor = "dpLabelFrom";
+  fl.append(document.createTextNode(S.labelFrom + " "));
+  const sel = document.createElement("select"); sel.id = "dpLabelFrom";
+  fill(sel, cols.map((n) => [n, aliasOf(st, n)]), st.labelField); sel.disabled = !c.label; fl.hidden = !c.label;
+  fl.appendChild(sel);
+  cb.addEventListener("change", () => { c.label = cb.checked ? sel.value || null : null; sel.disabled = !cb.checked; fl.hidden = !cb.checked; renderSymbols(); });
+  sel.addEventListener("change", () => { st.labelField = sel.value; if (cb.checked) c.label = sel.value; renderSymbols(); });
+  box.append(lb, fl);
+  return box;
 }
 function renderFields() {
   const wrap = q(".fieldRows"); wrap.innerHTML = "";
   st.style.fields.forEach((key, i) => {
+    if (key === "label") return;
     const id = "dpFld-" + key + "-" + i;
-    const lbl = document.createElement("label"); lbl.htmlFor = id;
-    lbl.textContent = isAreas(st) ? (key === "label" ? S.labelByArea : st.style.id === "area_color" ? S.shadeByArea : S.colorByArea) : S[FIELD_LABEL[key]];
+    const lbl = document.createElement("label"); lbl.htmlFor = id; lbl.className = "sentence";
+    lbl.textContent = fieldWords(key) + " ";
     const sel = document.createElement("select"); sel.id = id;
-    const opts = (key === "label" ? [[NONE, S.none]] : []).concat(fieldOptions(key).map((n) => [n, aliasOf(st, n)]));
-    fill(sel, opts, st.fieldChoices[key] == null ? (key === "label" ? NONE : null) : st.fieldChoices[key]);
-    if (key !== "label" && st.fieldChoices[key] == null && sel.options.length) st.fieldChoices[key] = sel.value;
-    sel.addEventListener("change", () => { st.fieldChoices[key] = sel.value === NONE ? null : sel.value; renderSymbols(); });
+    fill(sel, fieldOptions(key).map((n) => [n, aliasOf(st, n)]), st.fieldChoices[key]);
+    if (st.fieldChoices[key] == null && sel.options.length) st.fieldChoices[key] = sel.value;
+    sel.addEventListener("change", () => { st.fieldChoices[key] = sel.value; renderSymbols(); });
     lbl.appendChild(sel); wrap.appendChild(lbl);
   });
   if (st.style.id === "pie_chart") wrap.appendChild(pieBox());
+  if (st.style.fields.includes("label")) wrap.appendChild(labelRow());
+  const c3 = q(".col3dWrap"); c3.innerHTML = "";
   // Columns in 3D (5.0's features.columns3d): for a style sized by a number. 5.0 offers it in its 3D view; here the panel
   // works in 2D, so it is offered for the 3D view from 2D. The 2D style and the saved style stay the same.
   if (!isAreas(st) && st.style.fields.includes("size") && st.style.id !== "pie_chart") {
@@ -259,7 +368,7 @@ function renderFields() {
     cb.addEventListener("change", () => { st.columns3d = cb.checked; summary(); });
     lb.append(cb, document.createTextNode(" " + S.columns3d));
     const hint = document.createElement("p"); hint.className = "hint"; hint.id = "dpCol3dHint"; hint.textContent = S.columns3dHint;
-    wrap.append(lb, hint);
+    c3.append(lb, hint);
   }
 }
 function pieBox() {
@@ -289,7 +398,7 @@ function renderSymbols() {
   const sw = q(".shapes"); const shapeFocus = keep && sw.contains(keep) ? keep.dataset.v : null; sw.innerHTML = "";
   SHAPES.forEach((s, i) => {
     const b = document.createElement("button"); b.type = "button"; b.className = "shape-btn"; b.textContent = s.glyph; b.dataset.v = s.id;
-    b.setAttribute("aria-label", SHAPE_NAMES[i] || s.id); b.setAttribute("aria-pressed", String(c.shape === s.id));
+    b.setAttribute("aria-label", SHAPE_NAMES[i] || s.id); b.title = SHAPE_NAMES[i] || s.id; b.setAttribute("aria-pressed", String(c.shape === s.id));
     b.addEventListener("click", () => { c.shape = s.id; renderSymbols(); }); sw.appendChild(b);
     if (shapeFocus === s.id) b.focus();
   });
@@ -297,7 +406,7 @@ function renderSymbols() {
   PALETTE_HEX.forEach((hex, i) => {
     const rgb = hexToRgb(hex);
     const b = document.createElement("button"); b.type = "button"; b.className = "swatch"; b.style.background = hex; b.dataset.v = hex;
-    b.setAttribute("aria-label", (COLOUR_NAMES[i] || hex).trim()); b.setAttribute("aria-pressed", String(c.color.join(",") === rgb.join(",")));
+    b.setAttribute("aria-label", (COLOUR_NAMES[i] || hex).trim()); b.title = (COLOUR_NAMES[i] || hex).trim(); b.setAttribute("aria-pressed", String(c.color.join(",") === rgb.join(",")));
     b.addEventListener("click", () => { c.color = rgb; renderSymbols(); }); cw.appendChild(b);
     if (colFocus === hex) b.focus();
   });
@@ -380,7 +489,7 @@ async function submit() {
     st = null; close();
     await syncNow();
     zoomToFeatures(v, def.features);
-    toast(t(areas ? "addedAreas" : "addedPoints", { n }));
+    toast(t((areas ? "addedAreas" : "addedPoints") + (n === 1 ? "One" : ""), { n }) + (def.columns3d ? " " + S.addedColumns : ""), false, true);   // stays until closed (0.6)
   }
 }
 /** Close the panel; anything not added or applied is discarded (as Cancel, ✕ and Escape do in 5.0). */
@@ -395,6 +504,8 @@ panel.addEventListener("click", async (e) => {
   if (b.hasAttribute("data-x")) { close(); return; }
   const act = b.getAttribute("data-act");
   if (act === "cancel") close();
+  else if (act === "choose") { if (chooseFile) chooseFile(); }
+  else if (act === "example") downloadExample();
   else if (act === "about") { if (state.showAbout) state.showAbout(); }
   else if (act === "submit") submit();
   else if (act === "llUse" && pending) {
@@ -408,20 +519,6 @@ panel.addEventListener("click", async (e) => {
   } else if ((act === "asPoint" || act === "asArea") && st && st.country) {
     const shape = act === "asArea" ? "area" : "point";
     if (st.country.shape !== shape) { placeCountries({ ...st.country, shape }, false); q(`[data-act="${act}"]`).focus(); }
-  } else if (act === "swap" && st && st.src) {
-    const { name, parsed, latIdx, lonIdx, swapped } = st.src;
-    const pair = latIdx === lonIdx;
-    const data = pair ? buildLayerData(name, parsed, latIdx, lonIdx, { swapped: !swapped }) : buildLayerData(name, parsed, lonIdx, latIdx);
-    if (!data.ok) { toast(S.swapNoPoints, true); return; }
-    const before = st;
-    data.src = pair ? { name, parsed, latIdx, lonIdx, swapped: !swapped } : { name, parsed, latIdx: lonIdx, lonIdx: latIdx };
-    data.symbolChoices = before.symbolChoices; data.title = before.title; data.columns3d = before.columns3d;
-    const keepStyle = styleAvailable(before.style, data);
-    data.style = keepStyle ? before.style : pickAutoStyle(data);
-    data.fieldChoices = keepStyle ? before.fieldChoices : pickAutoFields(data.style, data);
-    st = data; render(); preview(true);
-    toast(t("swappedLatLon", { n: data.features.length }));
-    q('[data-act="swap"]').focus();
   }
 });
 fld("size").addEventListener("input", () => { if (!st) return; const v = parseInt(fld("size").value, 10) || 12; q(".sizeVal").textContent = v + " px"; st.symbolChoices.size = v; summary(); preview(false); });
