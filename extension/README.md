@@ -1,4 +1,4 @@
-# AtlasTools — pilot browser extension (v0.7.5)
+# AtlasTools — pilot browser extension (v0.7.6)
 
 A browser extension for **Chrome, Edge and Safari**, for a pilot with selected schools, distributors and colleagues. It
 adds two things to **any ArcGIS Atlas app** (National Geographic MapMaker, or a distributor's own Atlas app), inside the
@@ -58,8 +58,8 @@ Version 0.4.1 renamed the extension AtlasTools (it was MapMaker Add Data in 0.4.
 
 | File | For |
 |---|---|
-| `packages/atlastools-chromium-v0.7.5.zip` | Chrome Web Store and Microsoft Edge Add-ons (the same package works in both); also Load unpacked for testing |
-| `packages/atlastools-safari-v0.7.5.zip` | Apple's Safari packager (Xcode or App Store Connect) |
+| `packages/atlastools-chromium-v0.7.6.zip` | Chrome Web Store and Microsoft Edge Add-ons (the same package works in both); also Load unpacked for testing |
+| `packages/atlastools-safari-v0.7.6.zip` | Apple's Safari packager (Xcode or App Store Connect) |
 
 For a teacher's own test on Chrome or Edge: unzip the Chromium package, open `chrome://extensions` (or
 `edge://extensions`), turn on Developer mode, click **Load unpacked** and choose the folder. Students on managed devices
@@ -85,6 +85,8 @@ need it published to a store and installed by their IT team (SCHOOLS.md).
 - 3D columns take the points' shape, as AtlasLab 5.0.0-beta.80 (Columns 0.5). A diamond chosen in 2D was still a cylinder in 3D. Now: circle → cylinder, square → square column, diamond → square column turned 45°, triangle → three-sided spike.
 - The **Add data** button next to the toolbar has its own white card. Before, it had no background and the map showed through.
 - Style cards line up at the top.
+
+**0.7.6:** fixes 0.7.5, where the panel stayed open on the switch but the filter wasn't set in 3D (Jason). Show only looked for the layer's 3D copy through the 3D view, which counts as missing while 2D is on screen, so Done set only the 2D layer. It now finds the other copy in the other map at Done (checked in MapMaker: Biomes' 3D copy is found with 2D on screen and the 3D view not yet ready).
 
 **0.7.5:** filters carry between 2D and 3D (Jason: a Biomes filter set in 2D wasn't in 3D, and the panel closed on the switch).
 - Done sets the filter on both views' copies of the layer: MapMaker's 2D and 3D maps hold copies with the same id (checked on Biomes). So the 2D map, which MapMaker saves, has a filter set in 3D too.
@@ -127,9 +129,9 @@ Shown in the About box (Add data panel → About AtlasTools).
 
 | Part | Version |
 |---|---|
-| Extension | 0.7.5 |
+| Extension | 0.7.6 |
 | Add data panel | 0.6.1 |
-| Show only panel (filter) | 2.1 |
+| Show only panel (filter) | 2.2 |
 | Places in the app's panels | 4.0 |
 | Spreadsheet layers in 3D | 1.3 |
 | Columns in 3D (as AtlasLab 5.0) | 0.5 |

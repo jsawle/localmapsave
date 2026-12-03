@@ -16,10 +16,10 @@ import { SIMPLE_OPERATORS, OPERATORS, DEFAULT_OPERATOR, MAX_CONDITIONS, MAX_LIST
   conditionComplete, buildWhere, parseWhere, filterFields, isListOp, FILTER_VERSION as ATLAS_FILTER_VERSION } from "../vendor/atlaslab/filter.js";
 import { DATA_LAYER_PREFIX } from "../vendor/atlaslab/doc.js";
 import { S, t } from "./strings.js";
-import { root, toast, activeView, map2d, view3d, mapBox, registerPanel, closeOtherPanels, state } from "./ctx.js";
+import { root, toast, activeView, twinOf, mapBox, registerPanel, closeOtherPanels, state } from "./ctx.js";
 import { PREVIEW_ID, FEW_VALUES, geometryNoun, legendField, isCodeLike } from "./core.js";
 
-export const FILTER_PANEL_VERSION = "2.1";   // 2.1: a filter shows in 2D and 3D, on the app's own layers too; the panel stays open when switching. 2.0: "Show only": rules read as a sentence, legend field first, tick boxes for few values, no chart for codes, counts with a noun, Done keeps. 1.1: 3D. 1.0: AtlasLab 5.0's plain panel
+export const FILTER_PANEL_VERSION = "2.2";   // 2.2: the other view's copy is found at Done, also while that view is hidden (2.1 missed it, so a 2D filter wasn't in 3D). 2.1: a filter shows in 2D and 3D, on the app's own layers too; the panel stays open when switching. 2.0: "Show only": rules read as a sentence, legend field first, tick boxes for few values, no chart for codes, counts with a noun, Done keeps. 1.1: 3D. 1.0: AtlasLab 5.0's plain panel
 export { ATLAS_FILTER_VERSION };
 const FILTER_TYPES = new Set(["feature", "csv", "geojson", "ogc-feature", "wfs"]);
 const BINS = 20;
@@ -144,9 +144,7 @@ export async function openFilter(l) {
     chartUpdaters: [], opener: document.activeElement, geometryType: l.geometryType };
   // The same layer in the other view (2.1): MapMaker's 2D and 3D maps hold copies of each layer with the same id. Done
   // sets the filter on both, so it shows in 2D and 3D, and the 2D map (the one MapMaker saves) always has it.
-  const other = v.type === "3d" ? map2d() : (view3d() && view3d().map);
-  const twin = other && other.findLayerById(l.id);
-  st.twin = twin && twin !== l && twin.type === l.type && "definitionExpression" in twin ? twin : null;
+  // (found again at Done: the 3D map may not exist yet, and a lookup by the 3D view missed it while 2D was on screen)
   q("#fpH").textContent = t("filterTitle", { layer: l.title || "" });
   q(".fp-intro").textContent = S.filterIntro;
   q(".fp-base").hidden = !st.base;
@@ -431,7 +429,7 @@ function finish() {
  */
 export function done(quiet) {
   if (!st) return;
-  const l = st.layer, full = fullWhere(), twin = st.twin;
+  const l = st.layer, full = fullWhere(), twin = twinOf(l);
   const unfinished = st.conditions.some((c) => !conditionComplete(c, st.all) && (c.value || c.value2 || (c.values && c.values.length)));
   const filtered = !!full && full !== st.base;
   const msg = unfinished ? S.filterUnfinished

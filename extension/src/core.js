@@ -5,7 +5,7 @@
 
 import { DATA_LAYER_PREFIX } from "../vendor/atlaslab/doc.js";
 
-export const EXT_VERSION = "0.7.5";
+export const EXT_VERSION = "0.7.6";
 export const PREVIEW_ID = DATA_LAYER_PREFIX + "preview";
 // Limits on what a student can add, so a large file can't stall a school laptop.
 export const MAX_CSV_BYTES = 10 * 1024 * 1024;   // 10 MB
