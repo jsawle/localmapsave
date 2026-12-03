@@ -1,4 +1,4 @@
-# AtlasTools — pilot browser extension (v0.7.1)
+# AtlasTools — pilot browser extension (v0.7.2)
 
 A browser extension for **Chrome, Edge and Safari**, for a pilot with selected schools, distributors and colleagues. It
 adds two things to **any ArcGIS Atlas app** (National Geographic MapMaker, or a distributor's own Atlas app), inside the
@@ -13,7 +13,7 @@ app's own panels. An experimental pilot; not an official Esri or National Geogra
   - A first step says what a file needs (headings in row 1, a row per place, latitude and longitude or a country, how
     to get a CSV from Google Sheets or Excel) and offers an example file (a made-up litter survey on the National
     Mall, made in the page: nothing is downloaded).
-  - Then: "Found 15 places", the map style (each card says what it shows, or what a greyed-out card needs), the
+  - Then: "Found 15 places" (the heading), the map style (each card says what it shows, or what a greyed-out card needs), the
     columns as sentences ("Make points bigger for more [Cans ▾]"), **Show names on the map** (on at first for files
     of up to 30 places with a name column), the layer name, and **More options** (shape, colour, size, 3D columns).
   - It doesn't start by colouring places by a column with a different word in every row (a site name, a country code).
@@ -56,8 +56,8 @@ Version 0.4.1 renamed the extension AtlasTools (it was MapMaker Add Data in 0.4.
 
 | File | For |
 |---|---|
-| `packages/atlastools-chromium-v0.7.1.zip` | Chrome Web Store and Microsoft Edge Add-ons (the same package works in both); also Load unpacked for testing |
-| `packages/atlastools-safari-v0.7.1.zip` | Apple's Safari packager (Xcode or App Store Connect) |
+| `packages/atlastools-chromium-v0.7.2.zip` | Chrome Web Store and Microsoft Edge Add-ons (the same package works in both); also Load unpacked for testing |
+| `packages/atlastools-safari-v0.7.2.zip` | Apple's Safari packager (Xcode or App Store Connect) |
 
 For a teacher's own test on Chrome or Edge: unzip the Chromium package, open `chrome://extensions` (or
 `edge://extensions`), turn on Developer mode, click **Load unpacked** and choose the folder. Students on managed devices
@@ -84,6 +84,13 @@ need it published to a store and installed by their IT team (SCHOOLS.md).
 - The **Add data** button next to the toolbar has its own white card. Before, it had no background and the map showed through.
 - Style cards line up at the top.
 
+**0.7.2:**
+- **Add data fits without scrolling** on a 1080p screen (Add data panel 0.6.1), even with pie charts: the heading says
+  what was found ("Found 15 places"), cards are smaller, each choice sits on one line, the greyed-out cards' explanation
+  is their tooltip, and the summary of choices is read out by screen readers but not shown. Measured in Chrome at
+  MapMaker's layout: 465–535 px of choices in about 800 px. On a 1366×768 Chromebook about 340 px fits, so it still
+  scrolls there; Add to map stays in view. `npm run test:fit` repeats the check (needs Chrome and playwright-core).
+
 Seen working in MapMaker by Jason (0.7.0): the first step, the panel with a 15-place file, a Colour & size layer with diamonds and names, and its columns in 3D.
 
 ## Tested on live MapMaker (3 Dec 2026, Chromium)
@@ -108,8 +115,8 @@ Shown in the About box (Add data panel → About AtlasTools).
 
 | Part | Version |
 |---|---|
-| Extension | 0.7.1 |
-| Add data panel | 0.6 |
+| Extension | 0.7.2 |
+| Add data panel | 0.6.1 |
 | Show only panel (filter) | 2.0 |
 | Places in the app's panels | 3.0 |
 | Spreadsheet layers in 3D | 1.3 |

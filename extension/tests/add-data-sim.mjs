@@ -32,7 +32,7 @@ await dp.addCsvFile(file("litter-survey-example.csv", EXAMPLE_CSV)); await wait(
 const cards = () => shown(".style-card").map((b) => (b.disabled ? "[grey] " : b.getAttribute("aria-pressed") === "true" ? "[on] " : "") + b.querySelector(".s-name").textContent + " / " + b.querySelector(".s-what").textContent);
 const sentences = () => shown(".fieldRows label").map((l) => l.textContent.replace(/\s+/g, " ").trim().slice(0, 60) + " => " + ((l.querySelector("select") || {}).value || (l.querySelector("input") || {}).checked));
 const order = () => [...P().querySelector(".controls").children].filter(vis).map((e) => e.className || e.tagName.toLowerCase());
-out.example = { heading: P().querySelector("#dpH").textContent, summary: P().querySelector(".summary").textContent, order: order(), cards: cards(), needsNote: P().querySelector(".needsNote").textContent,
+out.example = { heading: P().querySelector("#dpH").textContent, summary: P().querySelector(".summary").textContent, order: order(), cards: cards(), greyTitle: (shown(".style-card").find((b) => b.disabled) || {}).title,
   desc: P().querySelector(".styleDesc").textContent, sentences: sentences(), moreOpen: P().querySelector("details.more").open, cfg: P().querySelector(".cfg").textContent,
   swatchTitles: [...P().querySelectorAll(".swatch")].map((b) => b.title).join(","), swap: !!P().querySelector('[data-act="swap"]') };
 // pick By size
@@ -57,8 +57,8 @@ out.swapped = { err: P().querySelector(".err").textContent, introShown: vis(P().
 if (process.argv.includes("--show")) console.log(JSON.stringify(out, null, 1));
 const US = /en-US/.test(process.argv[2] || "");
 assert.equal(out.intro.focus, "Choose a CSV file"); assert.equal(out.intro.choseCalled, 1);
-assert.equal(out.example.summary, "Found 8 places.");
-assert.deepEqual(out.example.order.slice(0, 6), ["summary", "h3", "style-grid", "hint styleDesc", "fieldRows", "name"], "style first, then columns, then name");
+assert.equal(out.example.heading, "Found 8 places"); assert.equal(out.example.summary, "", "nothing skipped, so no line under the heading");
+assert.deepEqual(out.example.order, ["h3", "style-grid", "hint styleDesc", "fieldRows", "name sentence", "more", "cfg sr-only"], "style first, then columns, then name; nothing else to scroll past");
 assert.equal(out.example.moreOpen, false); assert.equal(out.example.swap, false);
 assert.ok(out.example.sentences[0].endsWith("=> Surface"), "colour by a column places share, not Site");
 assert.ok(out.example.sentences.some((x) => /Show names on the map => true/.test(x)), "names on for a small file");
@@ -66,7 +66,7 @@ assert.ok(out.example.cards.every((c) => / \/ \S/.test(c)), "every card says wha
 assert.match(out.example.swatchTitles, /^Blue,Orange/);
 assert.match(out.bySize.sentences[0], /^Make points bigger for more/);
 assert.match(out.namesOff.cfg, /pie chart/); assert.doesNotMatch(out.namesOff.cfg, /Labels/); assert.equal(out.namesOff.fromShown, false);
-assert.match(out.worldBank.summary, /Skipped 4 row\(s\) above the headings/);
+assert.equal(out.worldBank.heading, "Found 4 places"); assert.match(out.worldBank.summary, /^Skipped 4 row\(s\) above the headings/);
 assert.ok(out.worldBank.cards.includes("[grey] Pie charts / Needs 3 number columns"));
 assert.ok(out.worldBank.cards.some((c) => c.startsWith("[on] By size")), "no colour-per-row start for country codes");
 assert.match(out.swapped.err, /right way round/); assert.equal(out.swapped.introShown, true);
