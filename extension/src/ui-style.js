@@ -68,7 +68,7 @@ th, td { text-align: left; border-bottom: 1px solid #e0e0e0; padding: 5px 4px; }
 .seg button { border: 2px solid #ddd; }
 .seg button[aria-pressed="true"] { border-color: #007ac2; background: #e5f2fa; }
 .style-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
-.style-card { flex-direction: column; border: 2px solid #ddd; border-radius: 6px; padding: 8px 4px; min-height: 64px; text-align: center; gap: 2px; }
+.style-card { flex-direction: column; justify-content: flex-start; border: 2px solid #ddd; border-radius: 6px; padding: 8px 4px; min-height: 64px; text-align: center; gap: 2px; }
 .style-card:hover:not(:disabled) { border-color: #8ab8d8; }
 .style-card[aria-pressed="true"] { border-color: #007ac2; background: #e5f2fa; }
 .s-ico { font-size: 20px; line-height: 1; }
