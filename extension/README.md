@@ -1,4 +1,4 @@
-# AtlasTools — pilot browser extension (v0.7.3)
+# AtlasTools — pilot browser extension (v0.7.4)
 
 A browser extension for **Chrome, Edge and Safari**, for a pilot with selected schools, distributors and colleagues. It
 adds two things to **any ArcGIS Atlas app** (National Geographic MapMaker, or a distributor's own Atlas app), inside the
@@ -33,10 +33,12 @@ app's own panels. An experimental pilot; not an official Esri or National Geogra
   - Changed after a persona review (Dec 2026: Jordan, Kayla, Tariq, Priya and Dana from the reviewer bank) of the
     earlier Filter panel, which started on the wrong field, threw the filter away on ✕, and counted "847" of nothing.
 
-**Where the buttons are (0.6.0, not yet checked live):** in the Map layers panel, an **AtlasTools** group (a | line and
-a small "AtlasTools" label) at the end of the app's own row of layer icons, with **Show only** and **Change style** as
-buttons with words. Add data has no button of its own (0.7.3): it is in MapMaker's Add layer window.
-If the app's row of icons can't be reached, the buttons fall back to the layer's own actions (an icon, or a "…" menu).
+**Where the buttons are (0.7.4, checked in MapMaker on 3 Dec 2026):** in the Map layers panel, on the layer's own row of
+tools, after Remove (⊗): a thin | line, then **Show only** (with its words; in the app's blue while the layer is
+filtered) and, on a spreadsheet layer, **Change style** (an icon, like the app's own). Their tooltips start
+"AtlasTools:". Both fit on the row with a filter on or off. If the row isn't there, they go under it in an AtlasTools
+group; if the layer's panel can't be reached, they fall back to the layer's own actions (an icon, or a "…" menu). Add
+data has no button of its own (0.7.3): it is in MapMaker's Add layer window.
 Both panels say **AtlasTools · pilot** at the top, so it's clear they aren't part of the app.
 
 Spreadsheet layers, their filters and their columns carry into MapMaker's 3D view. Since 0.5.0, Add data, Change style
@@ -55,8 +57,8 @@ Version 0.4.1 renamed the extension AtlasTools (it was MapMaker Add Data in 0.4.
 
 | File | For |
 |---|---|
-| `packages/atlastools-chromium-v0.7.3.zip` | Chrome Web Store and Microsoft Edge Add-ons (the same package works in both); also Load unpacked for testing |
-| `packages/atlastools-safari-v0.7.3.zip` | Apple's Safari packager (Xcode or App Store Connect) |
+| `packages/atlastools-chromium-v0.7.4.zip` | Chrome Web Store and Microsoft Edge Add-ons (the same package works in both); also Load unpacked for testing |
+| `packages/atlastools-safari-v0.7.4.zip` | Apple's Safari packager (Xcode or App Store Connect) |
 
 For a teacher's own test on Chrome or Edge: unzip the Chromium package, open `chrome://extensions` (or
 `edge://extensions`), turn on Developer mode, click **Load unpacked** and choose the folder. Students on managed devices
@@ -82,6 +84,8 @@ need it published to a store and installed by their IT team (SCHOOLS.md).
 - 3D columns take the points' shape, as AtlasLab 5.0.0-beta.80 (Columns 0.5). A diamond chosen in 2D was still a cylinder in 3D. Now: circle → cylinder, square → square column, diamond → square column turned 45°, triangle → three-sided spike.
 - The **Add data** button next to the toolbar has its own white card. Before, it had no background and the map showed through.
 - Style cards line up at the top.
+
+**0.7.4:** Show only and Change style on the layer's own row of tools, after Remove (Jason). Checked in MapMaker with the Map layers code injected into the page: both fit on the row, filter on or off, and their clicks reach the panels.
 
 **0.7.3:** no Add data button next to the toolbar (Jason: it took too much space from Atlas, and there were already two ways to add data). Add data is in MapMaker's **Add layer** window (**My data (CSV)**) and by dropping a CSV file on the map.
 
@@ -116,10 +120,10 @@ Shown in the About box (Add data panel → About AtlasTools).
 
 | Part | Version |
 |---|---|
-| Extension | 0.7.3 |
+| Extension | 0.7.4 |
 | Add data panel | 0.6.1 |
 | Show only panel (filter) | 2.0 |
-| Places in the app's panels | 3.1 |
+| Places in the app's panels | 4.0 |
 | Spreadsheet layers in 3D | 1.3 |
 | Columns in 3D (as AtlasLab 5.0) | 0.5 |
 | Spreadsheet import (AtlasLab `lib/csv.js`) | 3.8 |
