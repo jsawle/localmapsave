@@ -1,4 +1,4 @@
-# AtlasTools — pilot browser extension (v0.4.2)
+# AtlasTools — pilot browser extension (v0.5.0)
 
 A browser extension for **Chrome, Edge and Safari**, for a pilot with selected schools. It adds two things to National
 Geographic MapMaker, inside MapMaker's own panels:
@@ -14,7 +14,10 @@ Geographic MapMaker, inside MapMaker's own panels:
   (every one, or any one), and the filter said back as a sentence: "Showing trees where Height is at least 10. 3 shown,
   2 hidden, out of 5." The action reads **Filter (on)** while a layer is filtered.
 
-Spreadsheet layers, their filters and their columns carry into MapMaker's 3D view.
+Spreadsheet layers, their filters and their columns carry into MapMaker's 3D view. Since 0.5.0, Add data, Change style
+and Filter also work in 3D: the preview is drawn on the 3D map, and the change is made to the 2D layer (the one
+MapMaker saves) and copied to 3D at once. A filter on one of MapMaker's own layers belongs to the view it was set in.
+**0.5.0 has not been tested on live MapMaker yet.**
 
 **For schools:** it collects nothing, stores nothing and sends nothing (see [PRIVACY.md](PRIVACY.md)). The guide for
 school IT teams is [SCHOOLS.md](SCHOOLS.md). Building the Safari version: [SAFARI.md](SAFARI.md).
@@ -27,8 +30,8 @@ Version 0.4.1 renamed the extension AtlasTools (it was MapMaker Add Data in 0.4.
 
 | File | For |
 |---|---|
-| `packages/atlastools-chromium-v0.4.2.zip` | Chrome Web Store and Microsoft Edge Add-ons (the same package works in both); also Load unpacked for testing |
-| `packages/atlastools-safari-v0.4.2.zip` | Apple's Safari packager (Xcode or App Store Connect) |
+| `packages/atlastools-chromium-v0.5.0.zip` | Chrome Web Store and Microsoft Edge Add-ons (the same package works in both); also Load unpacked for testing |
+| `packages/atlastools-safari-v0.5.0.zip` | Apple's Safari packager (Xcode or App Store Connect) |
 
 For a teacher's own test on Chrome or Edge: unzip the Chromium package, open `chrome://extensions` (or
 `edge://extensions`), turn on Developer mode, click **Load unpacked** and choose the folder. Students on managed devices
@@ -71,11 +74,11 @@ Shown in the About box (Add data panel → About AtlasTools).
 
 | Part | Version |
 |---|---|
-| Extension | 0.4.2 |
-| Add data panel | 0.3 |
-| Filter panel | 1.0 |
+| Extension | 0.5.0 |
+| Add data panel | 0.4 |
+| Filter panel | 1.1 |
 | Places in MapMaker's panels | 2.0 |
-| Spreadsheet layers in 3D | 1.2 |
+| Spreadsheet layers in 3D | 1.3 |
 | Columns in 3D (as AtlasLab 5.0) | 0.4 |
 | Spreadsheet import (AtlasLab `lib/csv.js`) | 3.7 |
 | Filter conditions (AtlasLab `lib/filter.js`) | 1.5 |
