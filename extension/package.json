@@ -1,13 +1,14 @@
 {
-  "name": "mapmaker-localsave-extension",
-  "version": "0.3.0",
-  "description": "",
+  "name": "mapmaker-adddata-extension",
+  "version": "0.4.0",
+  "description": "MapMaker Add Data pilot browser extension (Chrome, Edge, Safari)",
   "directories": {
     "test": "tests"
   },
   "scripts": {
     "build": "node build.mjs",
-    "test": "node tests/format.test.mjs"
+    "test": "node tests/core.test.mjs",
+    "package": "node build.mjs --package"
   },
   "author": "",
   "license": "ISC",

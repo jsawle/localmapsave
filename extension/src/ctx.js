@@ -1,12 +1,16 @@
 // Shared state and helpers: MapMaker's live map, the ArcGIS SDK classes reached through MapMaker's own module loader,
-// building layers from web map JSON, and the extension's shadow-root UI (messages and dialogs).
+// building layers from web map JSON, and the extension's shadow-root UI (messages). Nothing here stores anything.
 
 import { S } from "./strings.js";
 import { CSS } from "./ui-style.js";
 import { COLUMNS_3D_PROP } from "../vendor/atlaslab/doc.js";
 
 export const SR = { wkid: 102100, latestWkid: 3857 };
-export const state = { sdk: null, disabled: false, handle: null, fileName: null, openedLocked: false, baseline: null, leaving: false };
+export const state = { sdk: null, disabled: false };
+// The side panels (Add data, Filter) share one place on the map, so opening one closes the other.
+const panelClosers = [];
+export const registerPanel = (closeFn) => { panelClosers.push(closeFn); };
+export const closeOtherPanels = (keep) => { for (const c of panelClosers) if (c !== keep) { try { c(); } catch (e) { /* already closed */ } } };
 
 // ---------------------------------------------------------------- MapMaker's map and the SDK
 export const mapEl = () => document.querySelector("arcgis-map");
@@ -23,10 +27,10 @@ export function loadSdk() {
     if (typeof window.require !== "function") { fail(new Error("MapMaker has no module loader")); return; }
     const timer = setTimeout(() => fail(new Error("module loader timed out")), 10000);
     try {
-      window.require(["esri/WebMap", "esri/Graphic", "esri/layers/GraphicsLayer", "esri/core/reactiveUtils"], (WebMap, Graphic, GraphicsLayer, reactiveUtils) => {
+      window.require(["esri/WebMap", "esri/core/reactiveUtils"], (WebMap, reactiveUtils) => {
         clearTimeout(timer);
-        if (!WebMap || !Graphic || !GraphicsLayer || !reactiveUtils || typeof WebMap.fromJSON !== "function") fail(new Error("a module is missing"));
-        else ok({ WebMap, Graphic, GraphicsLayer, reactiveUtils });
+        if (!WebMap || !reactiveUtils || typeof WebMap.fromJSON !== "function") fail(new Error("a module is missing"));
+        else ok({ WebMap, reactiveUtils });
       });
     } catch (e) { clearTimeout(timer); fail(e); }
   });
@@ -89,14 +93,12 @@ export function zoomToFeatures(v, feats, animate) {
 
 // ---------------------------------------------------------------- the extension's own UI (a shadow root)
 export const host = document.createElement("div");
-host.id = "mm-localsave-host";
+host.id = "mm-adddata-host";
 export const root = host.attachShadow({ mode: "open" });
 root.innerHTML = `<style>${CSS}</style>
   <div class="toast" role="status" aria-live="polite"></div>
   <div class="alert" role="alert" aria-live="assertive"></div>
-  <div class="drop" hidden><div>${S.dropHint}</div></div>
-  <dialog class="confirm" aria-labelledby="cfH"><h2 id="cfH"></h2><p class="cfB"></p>
-    <div class="actions"><button type="button" class="secondary" value="no"></button><button type="button" class="primary" value="yes"></button></div></dialog>`;
+  <div class="drop" hidden><div>${S.dropHint}</div></div>`;
 export const $ = (sel) => root.querySelector(sel);
 
 let toastTimer = 0;
@@ -106,16 +108,6 @@ export function toast(msg, isError) {
   other.textContent = ""; other.classList.remove("show");
   el.textContent = msg; el.classList.add("show");
   clearTimeout(toastTimer); toastTimer = setTimeout(() => { el.classList.remove("show"); el.textContent = ""; }, isError ? 9000 : 5000);
-}
-export function confirmBox(heading, body, yes, no) {
-  const d = $(".confirm");
-  d.querySelector("h2").textContent = heading; d.querySelector(".cfB").textContent = body;
-  const [bNo, bYes] = d.querySelectorAll("button"); bNo.textContent = no; bYes.textContent = yes;
-  return new Promise((ok) => {
-    const done = (v) => { d.close(); bNo.onclick = bYes.onclick = null; d.oncancel = null; ok(v); };
-    bNo.onclick = () => done(false); bYes.onclick = () => done(true); d.oncancel = (e) => { e.preventDefault(); done(false); };
-    d.showModal(); bNo.focus();
-  });
 }
 /** Where messages and the Add data panel go: the map's area, clear of MapMaker's bottom toolbar. */
 export function mapBox() {

@@ -1,6 +1,7 @@
-// Look of the extension's own parts (Add data panel, messages, dialogs, fallback toolbar): close to MapMaker's Calcite
+// Look of the extension's own parts (Add data and Filter panels, messages, dialogs, fallback toolbar): close to MapMaker's Calcite
 // style and to AtlasLab 5.0's Add data panel, kept inside a shadow root so neither side's styles leak into the other.
-// Colours meet WCAG 2.1 AA contrast; every control has a visible keyboard focus ring.
+// Colours meet WCAG 2.1 AA contrast; every control has a visible keyboard focus ring and is at least 24 px (WCAG 2.2
+// target size); selected states still show in Windows high-contrast mode (forced colours).
 
 export const CSS = `
 :host { all: initial; }
@@ -9,7 +10,7 @@ export const CSS = `
 button { font: inherit; font-size: 14px; color: #151515; background: #fff; border: 1px solid transparent; border-radius: 4px; min-height: 32px;
   padding: 4px 10px; display: inline-flex; align-items: center; justify-content: center; gap: 6px; cursor: pointer; }
 button:hover:not(:disabled) { background: #f0f0f0; }
-button:focus-visible, input:focus-visible, select:focus-visible, h2:focus-visible { outline: 2px solid #007ac2; outline-offset: 2px; }
+button:focus-visible, input:focus-visible, select:focus-visible, summary:focus-visible, h2:focus-visible { outline: 2px solid #007ac2; outline-offset: 2px; }
 button:disabled { color: #6a6a6a; cursor: not-allowed; }
 button svg { width: 16px; height: 16px; flex: none; }
 .primary { background: #007ac2; color: #fff; border-color: #007ac2; }
@@ -24,7 +25,7 @@ p { font-size: 14px; line-height: 1.45; margin: 0 0 10px; }
 .err:empty { display: none; }
 label { display: flex; flex-direction: column; gap: 4px; font-size: 14px; font-weight: 600; margin: 0 0 10px; }
 label.inline { flex-direction: row; align-items: center; font-weight: 400; margin: 0 0 4px; gap: 6px; }
-input[type=text], select { font: inherit; font-weight: 400; font-size: 14px; min-height: 34px; padding: 4px 8px; border: 1px solid #8f8f8f; border-radius: 4px; background: #fff; color: #151515; }
+input[type=text], input[type=number], select { font: inherit; font-weight: 400; font-size: 14px; min-height: 34px; padding: 4px 8px; border: 1px solid #8f8f8f; border-radius: 4px; background: #fff; color: #151515; }
 input[type=checkbox] { width: 16px; height: 16px; accent-color: #007ac2; }
 .actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 14px; }
 
@@ -82,11 +83,41 @@ th, td { text-align: left; border-bottom: 1px solid #e0e0e0; padding: 5px 4px; }
 .shape-btn[aria-pressed="true"] { border-color: #007ac2; background: #e5f2fa; }
 .swatch { width: 30px; height: 30px; min-height: 0; border-radius: 50%; border: 2px solid #fff; box-shadow: 0 0 0 1px #8f8f8f; padding: 0; }
 .swatch[aria-pressed="true"] { box-shadow: 0 0 0 3px #151515; }
-.ramp-btn { width: 52px; height: 22px; min-height: 0; border-radius: 4px; border: 2px solid #fff; box-shadow: 0 0 0 1px #8f8f8f; padding: 0; }
+.ramp-btn { width: 52px; height: 26px; min-height: 0; border-radius: 4px; border: 2px solid #fff; box-shadow: 0 0 0 1px #8f8f8f; padding: 0; }
 .ramp-btn[aria-pressed="true"] { box-shadow: 0 0 0 3px #151515; }
 .sizeRow input[type=range] { flex: 1; accent-color: #007ac2; }
 .sizeVal { font-size: 13px; color: #4a4a4a; min-width: 42px; }
 .cfg { background: #f5f5f5; border-radius: 6px; padding: 8px 10px; font-size: 13px; color: #303030; }
+
+/* Filter (AtlasLab 5.0's plain Filter panel) */
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+.fp-said { background: #f3f7fa; border-radius: 6px; padding: 8px 10px; font-size: 14px; margin: 0 0 12px; }
+.fp-said .n { display: block; color: #303030; font-size: 13px; margin-top: 2px; }
+.fp-base { background: #fff8e5; border-radius: 6px; padding: 8px 10px; font-size: 13px; }
+.fp-cond { border: 1px solid #ccc; border-radius: 6px; padding: 6px 10px 4px; margin: 0 0 10px; }
+.fp-cond legend { font-size: 13px; font-weight: 600; padding: 0 4px; color: #303030; }
+.fp-row { display: flex; align-items: flex-end; gap: 6px; }
+.fp-row label { flex: 1; }
+.fp-rm { margin-bottom: 10px; border-color: #8f8f8f; }
+.fp-between { display: flex; align-items: flex-end; gap: 8px; }
+.fp-between label { flex: 1; }
+.fp-between span { padding-bottom: 18px; font-size: 14px; }
+.fp-vals { border: 1px solid #ccc; border-radius: 6px; margin: 0 0 6px; padding: 4px 8px 6px; }
+.fp-vals legend { font-size: 14px; font-weight: 600; padding: 0 4px; }
+.fp-vals .list { max-height: 168px; overflow: auto; }
+.fp-vals label.inline { min-height: 26px; }
+.fp-note { font-size: 13px; color: #4a4a4a; margin: 0 0 8px; }
+details.fp-chart { margin: 0 0 8px; }
+details.fp-chart summary { font-size: 14px; cursor: pointer; min-height: 26px; padding: 2px 0; }
+.fp-chart svg { display: block; width: 100%; height: 84px; margin: 4px 0; }
+.fp-chart .cap { font-size: 12px; color: #4a4a4a; margin: 0; }
+.fp-match select { width: 100%; }
+.p-foot .spacer { flex: 1; }
+.foot-about { font-size: 13px; color: #00619b; text-decoration: underline; padding: 4px; margin-right: auto; }
+@media (forced-colors: active) {
+  .swatch[aria-pressed="true"], .ramp-btn[aria-pressed="true"], .style-card[aria-pressed="true"], .shape-btn[aria-pressed="true"], .seg button[aria-pressed="true"] { outline: 3px solid Highlight; outline-offset: 2px; }
+  .fp-chart rect.kept { fill: Highlight; } .fp-chart rect.out { fill: GrayText; }
+}
 
 /* fallback toolbar (only when MapMaker's own toolbar can't be found) */
 .bar { position: fixed; z-index: 2147483000; display: flex; align-items: center; gap: 2px; background: #fff; border: 1px solid #c4c4c4;

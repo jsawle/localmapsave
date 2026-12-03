@@ -4,14 +4,15 @@
 // spreadsheet is added to the 2D map, so on its own it would not be in 3D.
 // Switching to 3D: each spreadsheet layer is copied to the 3D map (drawn on the ground, as Atlas 5.0 does), made again
 // only when its style or data changed, and removed there when it was removed in 2D. Switching back to 2D: visibility and
-// opacity changed in 3D are copied back. Adding data and Change style stay in 2D, where the panel works.
+// opacity changed in 3D are copied back. Adding data, Change style and Filter stay in 2D, where the panels work. A filter
+// on a spreadsheet layer (its definitionExpression) is copied to its 3D copy each time.
 // A layer set to Show as columns in 3D (5.0's atlasColumns3d) is drawn as 5.0 draws it: a cylinder on each point, its
 // height the size column's number (from zero when no value is below zero), its colour the 2D symbol's, its thickness
 // from the Size slider. The numbers come from 5.0's own columnScale (vendor/atlaslab/csv.js).
 
 import { DATA_LAYER_PREFIX, COLUMNS_3D_PROP, operationalLayerToDataDef } from "../vendor/atlaslab/doc.js";
 import { columnScale } from "../vendor/atlaslab/csv.js";
-import { PREVIEW_ID, opFor3d, opSignature } from "./format.js";
+import { PREVIEW_ID, opFor3d, opSignature } from "./core.js";
 import { layersFromOps, insertIndex, mapJson } from "./ctx.js";
 
 const isData = (l) => typeof l.id === "string" && l.id.startsWith(DATA_LAYER_PREFIX) && l.id !== PREVIEW_ID;
@@ -61,11 +62,14 @@ async function toScene() {
       made.__mmlsSig = sig;
       try { made.elevationInfo = { mode: "on-the-ground" }; } catch (e) { /* drawn as it comes */ }
       made.__mmlsColumns3d = op[COLUMNS_3D_PROP] === true;
-      if (made.__mmlsColumns3d) { try { const cr = columnRenderer(made, op); if (cr) made.renderer = cr; } catch (e) { console.warn("[MapMaker Local Save] columns", e); } }
+      if (made.__mmlsColumns3d) { try { const cr = columnRenderer(made, op); if (cr) made.renderer = cr; } catch (e) { console.warn("[MapMaker Add Data] columns", e); } }
       if (l) { const at = s.layers.indexOf(l); s.remove(l); s.add(made, at); } else s.add(made, insertIndex(s));
       l = made;
     }
-    if (two) { l.visible = two.visible; l.opacity = two.opacity; l.labelsVisible = two.labelsVisible; }
+    if (two) {
+      l.visible = two.visible; l.opacity = two.opacity; l.labelsVisible = two.labelsVisible;
+      if ("definitionExpression" in two && l.definitionExpression !== two.definitionExpression) l.definitionExpression = two.definitionExpression || null;
+    }
   }
   return true;
 }
@@ -88,7 +92,7 @@ export function startSceneSync() {
     if (was === null && now === "2d") return;
     busy = true;
     try { if (now === "3d" && (await toScene()) === false) mode = was; else if (now === "2d") toMap(); }   // 3D not ready yet: try again
-    catch (e) { console.warn("[MapMaker Local Save] 3D sync", e); }
+    catch (e) { console.warn("[MapMaker Add Data] 3D sync", e); }
     finally { busy = false; }
   }, 600);
 }

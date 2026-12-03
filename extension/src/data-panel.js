@@ -10,8 +10,8 @@ import { dataDefToOperationalLayer, operationalLayerToDataDef, DATA_LAYER_PREFIX
 import { countryIndex, detectCountryColumn, matchRows, normCountry, simplifyRings, insidePoint } from "../vendor/atlaslab/countries.js";
 import { COUNTRIES } from "../vendor/atlaslab/countries-data.js";
 import { S, STYLE_TEXT, STYLE_TEXT_AREAS, t } from "./strings.js";
-import { root, $, toast, view2d, layersFromOps, insertIndex, zoomToFeatures, mapBox, mapJson } from "./ctx.js";
-import { PREVIEW_ID } from "./format.js";
+import { root, $, toast, view2d, layersFromOps, insertIndex, zoomToFeatures, mapBox, mapJson, registerPanel, closeOtherPanels, state } from "./ctx.js";
+import { PREVIEW_ID, MAX_CSV_BYTES, MAX_ROWS } from "./core.js";
 
 export const PANEL_VERSION = "0.3";   // 0.3: Show as columns in 3D. 0.2: AtlasLab 5.0 parity (styles, shape, colour, ramps, size, pie columns, swap, countries, Change style)
 const COUNTRY_LAYER = "https://services.arcgis.com/P3ePLMYs2RVChkJx/arcgis/rest/services/World_Countries_(Generalized)/FeatureServer/0";
@@ -61,10 +61,12 @@ panel.innerHTML = `
       <div class="sym-row sizeRow"><label class="sym-label" for="dpSize">${S.size}</label><input type="range" id="dpSize" data-f="size" min="6" max="28" value="12"><span class="sizeVal">12 px</span></div>
       <p class="cfg" aria-live="polite"></p>
       <p class="hint">${S.livePreview}</p>
+      <p class="hint">${S.staysHere}</p>
     </div>
   </div>
-  <div class="p-foot"><button type="button" class="secondary" data-act="cancel">${S.cancel}</button><button type="button" class="primary" data-act="submit">${S.addToMap}</button></div>`;
+  <div class="p-foot"><button type="button" class="foot-about" data-act="about">${S.aboutThis}</button><button type="button" class="secondary" data-act="cancel">${S.cancel}</button><button type="button" class="primary" data-act="submit">${S.addToMap}</button></div>`;
 root.appendChild(panel);
+registerPanel(close);   // (a function declaration, so it exists here)
 const q = (sel) => panel.querySelector(sel);
 const fld = (f) => panel.querySelector(`[data-f="${f}"]`);
 
@@ -74,7 +76,7 @@ function placePanel() {
   panel.style.left = (b.left + 56) + "px"; panel.style.top = (b.top + 10) + "px";
   panel.style.maxHeight = Math.max(240, b.bottom - b.top - 20) + "px";
 }
-function show() { placePanel(); panel.hidden = false; }
+function show() { closeOtherPanels(close); placePanel(); panel.hidden = false; }
 export function panelOpen() { return !panel.hidden; }
 export function repositionPanel() { if (!panel.hidden) placePanel(); }
 function heading(text) { q("#dpH").textContent = text; }
@@ -90,8 +92,8 @@ export async function addCsvFile(file) {
   if (!view2d()) { toast(S.twoDOnly, true); return; }
   if (/\.xlsx?$/i.test(file.name) || /\.(ods|numbers)$/i.test(file.name)) { toast(S.excel, true); return; }
   if (!/\.(csv|txt)$/i.test(file.name)) { toast(S.notCsv, true); return; }
-  if (file.size > 10 * 1024 * 1024) { toast(S.tooBig, true); return; }
-  const parsed = readCsv(await file.text(), 1000);
+  if (file.size > MAX_CSV_BYTES) { toast(S.tooBig, true); return; }
+  const parsed = readCsv(await file.text(), MAX_ROWS);
   if (!parsed.ok) { showError(t(parsed.code, parsed.params)); return; }
   if (parsed.latIdx < 0 || parsed.lonIdx < 0) {
     const d = detectCountryColumn(parsed.header, parsed.rows, cIndex());
@@ -139,7 +141,7 @@ async function continueCountry(name, parsed, idx, shape) {
   if (!match.matched) return false;
   toast(S.countriesFinding);
   try { await loadCountryGeoms(match.countries.map((c) => c.iso2)); }
-  catch (e) { console.error("[MapMaker Local Save]", e); showError(S.countriesFailed); return true; }
+  catch (e) { console.error("[MapMaker Add Data]", e); showError(S.countriesFailed); return true; }
   placeCountries({ name, parsed, idx, match, shape }, true);
   return true;
 }
@@ -337,7 +339,7 @@ function preview(frame) {
     const v = view2d(); if (!st || !v) return;
     const seq = ++previewSeq;
     let layer;
-    try { [layer] = await layersFromOps([dataDefToOperationalLayer(buildLayerDef(st, "preview", st.title), true, 1)]); } catch (e) { console.error("[MapMaker Local Save] preview", e); return; }
+    try { [layer] = await layersFromOps([dataDefToOperationalLayer(buildLayerDef(st, "preview", st.title), true, 1)]); } catch (e) { console.error("[MapMaker Add Data] preview", e); return; }
     if (seq !== previewSeq || !st) return;   // something newer, or the panel was closed
     const old = v.map.findLayerById(PREVIEW_ID); if (old) v.map.remove(old);
     const at = st.editing ? v.map.layers.indexOf(st.editing.layer) : -1;
@@ -353,7 +355,7 @@ async function submit() {
   removePreview();
   let layer;
   try { [layer] = await layersFromOps([dataDefToOperationalLayer(def, editing ? editing.wasVisible : true, editing ? editing.layer.opacity : 1)]); }
-  catch (e) { console.error("[MapMaker Local Save]", e); toast(t("layerFailed", { title: def.title }), true); return; }
+  catch (e) { console.error("[MapMaker Add Data]", e); toast(t("layerFailed", { title: def.title }), true); return; }
   layer.__mmlsColumns3d = def.columns3d === true;
   if (editing) {
     const at = v.map.layers.indexOf(editing.layer);
@@ -381,6 +383,7 @@ panel.addEventListener("click", async (e) => {
   if (b.hasAttribute("data-x")) { close(); return; }
   const act = b.getAttribute("data-act");
   if (act === "cancel") close();
+  else if (act === "about") { if (state.showAbout) state.showAbout(); }
   else if (act === "submit") submit();
   else if (act === "llUse" && pending) {
     const la = parseInt(fld("lat").value, 10), lo = parseInt(fld("lon").value, 10);
