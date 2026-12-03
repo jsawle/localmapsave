@@ -81,6 +81,13 @@ async function toScene() {
   const ops = (mapJson(m).operationalLayers || []).filter((o) => typeof o.id === "string" && o.id.startsWith(DATA_LAYER_PREFIX) && o.id !== PREVIEW_ID);
   const want = new Map(ops.map((o) => [o.id, o]));
   for (const l of s.layers.toArray()) if (isData(l) && !want.has(l.id)) s.remove(l);   // removed in 2D
+  // Filters on the app's own layers (Show only 2.1): the 3D copy (same id) gets the 2D layer's filter, for a filter set
+  // before the 3D map was made.
+  for (const two of m.allLayers.toArray()) {
+    if (isData(two) || two.id === PREVIEW_ID || !("definitionExpression" in two)) continue;
+    const three = s.findLayerById(two.id);
+    if (three && three !== two && three.type === two.type && "definitionExpression" in three && (three.definitionExpression || null) !== (two.definitionExpression || null)) three.definitionExpression = two.definitionExpression || null;
+  }
   for (const op of ops) {
     const sig = opSignature(op);
     const two = m.findLayerById(op.id);

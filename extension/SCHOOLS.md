@@ -1,6 +1,6 @@
 # AtlasTools (pilot): a guide for school IT teams
 
-This guide is for reviewing the extension and installing it for a pilot class. Version 0.7.4.
+This guide is for reviewing the extension and installing it for a pilot class. Version 0.7.5.
 
 ## What it does
 
@@ -77,7 +77,8 @@ version for each part.
 
 ## Known limits
 
-- The Add data, Change style and Show only panels work in 2D and 3D. Switching between them closes an open panel.
+- The Add data, Change style and Show only panels work in 2D and 3D. Filters show in both. Switching
+  between them keeps Show only open and closes the others.
 - A filter on one of MapMaker's own layers shows in the view it was set in (MapMaker's 3D view has its own copies of
   those layers). Filters on spreadsheet layers show in both.
 - MapMaker's own *Save map* (signed in) keeps added spreadsheet layers (checked 2 Dec 2026). Not yet checked: whether

@@ -138,7 +138,6 @@ export const S = {
   filterNoFields: "This layer has no information to choose by.",
   filterCantOpen: "Couldn't read this layer, so Show only can't be used on it.",
   filterHint: "Nothing is deleted. Clear all shows everything again.",
-  filter2dOnly: "This filter shows in the 2D view only.", filter3dOnly: "This filter shows in the 3D view only.",
   filterOp_is: "is", filterOp_isNot: "is not", filterOp_isOneOf: "is one of", filterOp_isNotOneOf: "is not one of",
   filterOp_atLeast: "is at least", filterOp_atMost: "is at most", filterOp_greater: "is greater than", filterOp_less: "is less than", filterOp_between: "is between",
   filterOp_contains: "includes", filterOp_notContains: "does not include", filterOp_startsWith: "starts with", filterOp_endsWith: "ends with",
