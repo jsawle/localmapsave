@@ -76,7 +76,7 @@ export const S = {
   sumAreaSimple: "Each area in one colour.", sumAreaType: "Each area coloured by {color}.", sumAreaShade: "Each area shaded by {color}.",
   sumLabels: " Labels show {label}.",
   columns3d: "Show as columns in 3D",
-  columns3dHint: "In the 3D view, each point becomes a column. The taller the column, the bigger the number. The Size slider sets how thick the columns are.",
+  columns3dHint: "In the 3D view, each point becomes a column. The taller the column, the bigger the number. The Size slider sets how thick the columns are, and Shape sets their shape.",
   sumColumns: "In 3D, columns show {size}.",
   pieColumns: "Columns in each pie",
   pieColumnsHint: "Choose {min} to {max}. Each pie is sized by the total of the columns chosen.",

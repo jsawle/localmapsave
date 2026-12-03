@@ -1,4 +1,4 @@
-# AtlasTools — pilot browser extension (v0.7.0)
+# AtlasTools — pilot browser extension (v0.7.1)
 
 A browser extension for **Chrome, Edge and Safari**, for a pilot with selected schools, distributors and colleagues. It
 adds two things to **any ArcGIS Atlas app** (National Geographic MapMaker, or a distributor's own Atlas app), inside the
@@ -56,8 +56,8 @@ Version 0.4.1 renamed the extension AtlasTools (it was MapMaker Add Data in 0.4.
 
 | File | For |
 |---|---|
-| `packages/atlastools-chromium-v0.7.0.zip` | Chrome Web Store and Microsoft Edge Add-ons (the same package works in both); also Load unpacked for testing |
-| `packages/atlastools-safari-v0.7.0.zip` | Apple's Safari packager (Xcode or App Store Connect) |
+| `packages/atlastools-chromium-v0.7.1.zip` | Chrome Web Store and Microsoft Edge Add-ons (the same package works in both); also Load unpacked for testing |
+| `packages/atlastools-safari-v0.7.1.zip` | Apple's Safari packager (Xcode or App Store Connect) |
 
 For a teacher's own test on Chrome or Edge: unzip the Chromium package, open `chrome://extensions` (or
 `edge://extensions`), turn on Developer mode, click **Load unpacked** and choose the folder. Students on managed devices
@@ -78,6 +78,13 @@ need it published to a store and installed by their IT team (SCHOOLS.md).
   requests at once, one per bar, were refused by ArcGIS Online as too many.)
 - MapMaker's 3D view has a separate map: spreadsheet layers are copied to it on switching (draped on the ground, pie
   charts as sized circles, columns as cylinders), with their filters.
+
+**0.7.1** (after Jason's first look at 0.7.0 in MapMaker, 3 Dec 2026):
+- 3D columns take the points' shape, as AtlasLab 5.0.0-beta.80 (Columns 0.5). A diamond chosen in 2D was still a cylinder in 3D. Now: circle → cylinder, square → square column, diamond → square column turned 45°, triangle → three-sided spike.
+- The **Add data** button next to the toolbar has its own white card. Before, it had no background and the map showed through.
+- Style cards line up at the top.
+
+Seen working in MapMaker by Jason (0.7.0): the first step, the panel with a 15-place file, a Colour & size layer with diamonds and names, and its columns in 3D.
 
 ## Tested on live MapMaker (3 Dec 2026, Chromium)
 
@@ -101,12 +108,12 @@ Shown in the About box (Add data panel → About AtlasTools).
 
 | Part | Version |
 |---|---|
-| Extension | 0.7.0 |
+| Extension | 0.7.1 |
 | Add data panel | 0.6 |
 | Show only panel (filter) | 2.0 |
 | Places in the app's panels | 3.0 |
 | Spreadsheet layers in 3D | 1.3 |
-| Columns in 3D (as AtlasLab 5.0) | 0.4 |
+| Columns in 3D (as AtlasLab 5.0) | 0.5 |
 | Spreadsheet import (AtlasLab `lib/csv.js`) | 3.8 |
 | Filter conditions (AtlasLab `lib/filter.js`) | 1.5 |
 | Countries (AtlasLab `lib/countries.js`) | 1.0 |

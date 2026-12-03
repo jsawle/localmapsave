@@ -94,7 +94,9 @@ function toolbarGroup(h) {
   const last = items[items.length - 1];
   if (!last || !last.parentElement) return;
   const { g, row } = group(S.toolbarGroup, S.toolbarGroup);
-  g.style.alignSelf = "stretch"; g.style.justifyContent = "center";
+  // its own white card next to the toolbar (0.7.0: on the toolbar's row it had no background, so the map showed through)
+  g.style.alignSelf = "stretch"; g.style.justifyContent = "center"; g.style.borderLeft = "0"; g.style.background = "#fff";
+  g.style.padding = "4px 10px 2px"; g.style.boxShadow = "0 1px 4px rgba(0,0,0,.25)";
   const b = document.createElement("button");
   b.type = "button"; b.className = "atlastools-adddata";
   b.setAttribute("aria-label", S.myDataTitle); b.title = S.myDataTitle;

@@ -7,7 +7,7 @@
 // opacity changed in 3D are copied back. A filter on a spreadsheet layer (its definitionExpression) is copied too.
 // Add data, Change style and Filter also work in 3D (0.5.0): they change the 2D layer, which MapMaker saves, and the 3D
 // copy is brought up to date at once (syncNow).
-// A layer set to Show as columns in 3D (5.0's atlasColumns3d) is drawn as 5.0 draws it: a cylinder on each point, its
+// A layer set to Show as columns in 3D (5.0's atlasColumns3d) is drawn as 5.0 draws it: a column on each point, in its shape, its
 // height the size column's number (from zero when no value is below zero), its colour the 2D symbol's, its thickness
 // from the Size slider. The numbers come from 5.0's own columnScale (vendor/atlaslab/csv.js).
 
@@ -20,12 +20,19 @@ const isData = (l) => typeof l.id === "string" && l.id.startsWith(DATA_LAYER_PRE
 const sceneEl = () => document.querySelector("arcgis-scene");
 const mapEl = () => document.querySelector("arcgis-map");
 const shown = (el) => !!el && !(el.offsetParent === null && el.getClientRects().length === 0);
-export const COLUMNS_VERSION = "0.4";   // the same drawing as AtlasLab 5.0's Columns in 3D 0.4 (src/data-layers.js)
+export const COLUMNS_VERSION = "0.5";   // the same drawing as AtlasLab 5.0's Columns in 3D 0.5 (src/data-layers.js): 0.5 columns take the points' shape
 let mode = null, busy = false;
 
-function columnSymbol(color, width) {
+// The column takes the 2D point's shape (Columns 0.5): circle a cylinder, square a square column, diamond a square column
+// turned 45°, triangle a three-sided spike (the SDK has no triangular column).
+const COLUMN_SHAPES = { circle: ["cylinder", 0], square: ["cube", 0], diamond: ["cube", 45], triangle: ["tetrahedron", 0] };
+function columnSymbol(sym, width) {
+  const color = sym && sym.color;
   const c = color && Number.isFinite(color.r) ? [color.r, color.g, color.b] : [0, 121, 193];
-  return { type: "point-3d", symbolLayers: [{ type: "object", resource: { primitive: "cylinder" }, anchor: "bottom", width, depth: width, height: width, material: { color: c } }] };
+  const [primitive, heading] = COLUMN_SHAPES[sym && sym.style] || COLUMN_SHAPES.circle;
+  const layer = { type: "object", resource: { primitive }, anchor: "bottom", width, depth: width, height: width, material: { color: c } };
+  if (heading) layer.heading = heading;
+  return { type: "point-3d", symbolLayers: [layer] };
 }
 /** 5.0's column renderer (src/data-layers.js columnRenderer), from the layer's 2D renderer and its saved definition. */
 function columnRenderer(layer, op) {
@@ -33,7 +40,7 @@ function columnRenderer(layer, op) {
   const r2 = layer.renderer;
   if (!sc || !r2 || !r2.clone) return null;
   const r = r2.clone();
-  const sym = (x) => columnSymbol(x && x.color, sc.width);
+  const sym = (x) => columnSymbol(x, sc.width);
   if (r.type === "unique-value") { r.uniqueValueInfos = r.uniqueValueInfos.map((u) => ({ value: u.value, label: u.label, symbol: sym(u.symbol) })); r.defaultSymbol = sym(r.defaultSymbol); }
   else if (r.type === "simple") r.symbol = sym(r.symbol);
   else return null;
