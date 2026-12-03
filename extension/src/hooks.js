@@ -82,6 +82,7 @@ function panelOf(item) {
 // The app's own row of icon buttons for the layer (Zoom to … Remove), checked in MapMaker 3 Dec 2026: div.layer-tools
 // in the panel's content, with transparent neutral calcite-buttons of class layer-tool.
 const toolsRowOf = (item) => { const p = panelOf(item); return p && p.querySelector(".layer-tools"); };
+const rowTip = (text) => S.toolbarGroup + ": " + text;   // "AtlasTools: Show only some of Trees (filter)"
 // A button like the app's own in that row, with its words when it has any (Show only).
 function rowButton(icon, text, label, onClick) {
   let b;
@@ -112,16 +113,18 @@ function addGroupTo(item, L, h) {
   line.style.cssText = "display:inline-block;width:1px;height:20px;background:#8f8f8f;margin:0 6px;vertical-align:middle;";
   els.push(line);
   if (filterable(L)) {
-    const show = rowButton("filter", S.showOnly, showTip(L) + " (" + S.toolbarGroup + ")", () => h.filter(L));
+    const show = rowButton("filter", S.showOnly, rowTip(showTip(L)), () => h.filter(L));
+    // While the layer is filtered: the app's blue, and the tooltip says so. The words stay "Show only": "Show only (on)"
+    // was too wide for the row (checked in MapMaker, 3 Dec 2026).
     const mark = () => {
-      const on = hasFilter(L), tip = showTip(L) + " (" + S.toolbarGroup + ")";
-      if (show.tagName === "CALCITE-BUTTON") { show.setAttribute("kind", on ? "brand" : "neutral"); show.setAttribute("label", tip); show.setAttribute("title", tip); show.textContent = on ? S.showOnlyOn : S.showOnly; }
-      else setLabel(show, on ? S.showOnlyOn : S.showOnly, tip);
+      const on = hasFilter(L), tip = rowTip(showTip(L));
+      if (show.tagName === "CALCITE-BUTTON") { show.setAttribute("kind", on ? "brand" : "neutral"); show.setAttribute("label", tip); show.setAttribute("title", tip); }
+      else { setLabel(show, on ? S.showOnlyOn : S.showOnly, tip); }
     };
     mark(); els.push(show);
-    L.__mmlsOnFilter = mark;   // "Show only (on)", in the app's blue, while the layer is filtered
+    L.__mmlsOnFilter = mark;
   }
-  if (isData(L)) els.push(rowButton("palette", "", t("changeStyleTip", { layer: L.title || "" }) + " (" + S.toolbarGroup + ")", () => h.changeStyle(L)));
+  if (isData(L)) els.push(rowButton("palette", "", rowTip(t("changeStyleTip", { layer: L.title || "" })), () => h.changeStyle(L)));
   item.__atlasEls = els;
   place(item);
   return true;
