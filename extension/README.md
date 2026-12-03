@@ -1,7 +1,8 @@
 # AtlasTools — pilot browser extension (v0.5.0)
 
-A browser extension for **Chrome, Edge and Safari**, for a pilot with selected schools. It adds two things to National
-Geographic MapMaker, inside MapMaker's own panels:
+A browser extension for **Chrome, Edge and Safari**, for a pilot with selected schools, distributors and colleagues. It
+adds two things to **any ArcGIS Atlas app** (National Geographic MapMaker, or a distributor's own Atlas app), inside the
+app's own panels. An experimental pilot; not an official Esri or National Geographic product.
 
 - **Add data** (MapMaker's **Add layer** window → **My data (CSV)**, or drop a CSV file on the map): AtlasLab 5.0's Add
   data panel. Style cards (Locations, By type, By size, Colour & size, Type & size, Pie charts), the columns each style
@@ -17,7 +18,7 @@ Geographic MapMaker, inside MapMaker's own panels:
 Spreadsheet layers, their filters and their columns carry into MapMaker's 3D view. Since 0.5.0, Add data, Change style
 and Filter also work in 3D: the preview is drawn on the 3D map, and the change is made to the 2D layer (the one
 MapMaker saves) and copied to 3D at once. A filter on one of MapMaker's own layers belongs to the view it was set in.
-**0.5.0 has not been tested on live MapMaker yet.**
+**0.5.0 (3D editing, any Atlas app) has not been tested live yet.** Its text is in English only.
 
 **For schools:** it collects nothing, stores nothing and sends nothing (see [PRIVACY.md](PRIVACY.md)). The guide for
 school IT teams is [SCHOOLS.md](SCHOOLS.md). Building the Safari version: [SAFARI.md](SAFARI.md).
@@ -39,8 +40,9 @@ need it published to a store and installed by their IT team (SCHOOLS.md).
 
 ## How it works
 
-- A content script that runs in MapMaker's own page (`"world": "MAIN"`), only on `https://www.arcgis.com/apps/instant/atlas/*`
-  and only when the address has MapMaker's app id.
+- A content script that runs in the Atlas app's own page (`"world": "MAIN"`), only on `https://www.arcgis.com/apps/instant/atlas/*`
+  and `https://*.maps.arcgis.com/apps/instant/atlas/*` (an organization's own address), and only when the address has an
+  app id. Since 0.5.0 it works on any Atlas app, not just MapMaker's. Not covered: Atlas on ArcGIS Enterprise portals.
 - It reaches MapMaker's map through the map component (`<arcgis-map>.view`) and the ArcGIS SDK through MapMaker's own
   module loader. If either is missing after a MapMaker update, it turns its buttons off and says so.
 - Its panels live in a shadow root, so its styles and MapMaker's can't affect each other.

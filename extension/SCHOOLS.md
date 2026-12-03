@@ -25,7 +25,7 @@ It adds three things to National Geographic MapMaker:
 
 | Question | Answer |
 |---|---|
-| Permissions | None beyond running on MapMaker's pages (`https://www.arcgis.com/apps/instant/atlas/*`). Stores show this as access to data on www.arcgis.com. The code also checks MapMaker's app id and does nothing on any other ArcGIS app. |
+| Permissions | None beyond running on ArcGIS Atlas apps (`https://www.arcgis.com/apps/instant/atlas/*` and `https://*.maps.arcgis.com/apps/instant/atlas/*`). Stores show this as access to data on those sites. It does nothing on any other page. |
 | Network requests | Only Esri's public World Countries layer (country outlines), and MapMaker's own layer services when a student filters one of MapMaker's layers. |
 | Student data | None collected by the extension. CSV files are read in the browser; the extension never uploads them. A signed-in student who saves the map with MapMaker's Save map stores the added rows in their map in your ArcGIS Online organisation, as with any map content. |
 | Storage | None: no cookies, local storage, IndexedDB or files. |

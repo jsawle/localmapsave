@@ -1,8 +1,8 @@
 // ============================================================ AtlasTools (pilot extension)
-// Runs in the MapMaker page itself (the browser's "MAIN" world: Chrome and Edge 111+, Safari with WebKit's 2024 support).
-// It finds MapMaker's live map through the map component (<arcgis-map>.view, a documented property) and the ArcGIS SDK
-// classes through MapMaker's own module loader (window.require). If either is missing (a MapMaker update), it turns
-// itself off and says so: it never breaks MapMaker.
+// Runs in the Atlas app's page itself (the browser's "MAIN" world: Chrome and Edge 111+, Safari with WebKit's 2024 support).
+// It finds the app's live map through the map component (<arcgis-map>.view, a documented property) and the ArcGIS SDK
+// classes through Atlas's own module loader (window.require). If either is missing (an Atlas update), it turns
+// itself off and says so: it never breaks the app.
 // What it does: add data from a CSV file (Add data panel, AtlasLab 5.0's), change a spreadsheet layer's style, filter
 // any feature layer (Filter panel, AtlasLab 5.0's), and carry spreadsheet layers into MapMaker's 3D view. All of it works
 // in 2D and in 3D (0.5.0).
@@ -25,10 +25,10 @@ import { startSceneSync, COLUMNS_VERSION } from "./scene-sync.js";
   if (window.__atlasTools) return;
   window.__atlasTools = EXT_VERSION;
 
-  // Only on MapMaker (the National Geographic MapMaker Atlas app): not on any other Atlas app or ArcGIS page.
-  const ALLOWED_APPIDS = ["0cd1cdee853c413a84bfe4b9a6931f0d"];
+  // Any ArcGIS Atlas app (0.5.0): National Geographic MapMaker and other Atlas apps, such as distributors' own. The
+  // browser runs this only on Atlas's address (manifest.json); an Atlas app is always opened by its app id.
   const appid = (new URLSearchParams(location.search).get("appid") || "").toLowerCase();
-  if (!ALLOWED_APPIDS.includes(appid)) return;
+  if (!/^[0-9a-f]{32}$/.test(appid)) return;
 
   // ---------------------------------------------------------------- choosing a CSV file
   const csvInput = document.createElement("input"); csvInput.type = "file"; csvInput.accept = ".csv,.txt,text/csv"; csvInput.hidden = true;

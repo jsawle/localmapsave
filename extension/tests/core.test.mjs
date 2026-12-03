@@ -96,4 +96,10 @@ test("the extension keeps nothing and sends nothing: no storage or network APIs 
     for (const target of fetches) assert.equal(target, 'COUNTRY_LAYER + "/query"', f + ": the only request is to Esri's World Countries layer");
   }
 });
+test("the manifest: a short description, and only Atlas app addresses", () => {
+  const m = JSON.parse(readFileSync(new URL("../manifest.json", import.meta.url), "utf8"));
+  assert.ok(m.description.length <= 132, "Chrome allows 132 characters");
+  assert.equal(m.permissions, undefined); assert.equal(m.host_permissions, undefined);
+  for (const cs of m.content_scripts) for (const u of cs.matches) assert.match(u, /^https:\/\/(www|\*\.maps)\.arcgis\.com\/apps\/instant\/atlas\/\*$/);
+});
 console.log(n + " tests passed");

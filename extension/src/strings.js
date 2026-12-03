@@ -16,10 +16,10 @@ export const S = {
   dropNotCsv: "Only CSV files can be added here.",
   tooBig: "That file is too big. Files can be up to 10 MB.",
   notReady: "The map is still loading. Try again in a moment.",
-  unsupported: "This version of MapMaker isn't supported by AtlasTools yet, so its buttons are turned off.",
+  unsupported: "This version of the app isn't supported by AtlasTools yet, so its buttons are turned off.",
   excel: "That's an Excel or spreadsheet file. Save it (or download it) as CSV, then add that file.",
   notCsv: "Add data takes a CSV file.",
-  staysHere: "Your file is read on this device. Nothing is uploaded unless you save the map in MapMaker.",
+  staysHere: "Your file is read on this device. Nothing is uploaded unless you save the map.",
 
   // Add data and Change style (AtlasLab 5.0 wording)
   dataLooksGood: "Looks good. Here's how we'll map it.",
@@ -59,15 +59,15 @@ export const S = {
   sumAreaSimple: "Each area in one colour.", sumAreaType: "Each area coloured by {color}.", sumAreaShade: "Each area shaded by {color}.",
   sumLabels: " Labels show {label}.",
   columns3d: "Show as columns in 3D",
-  columns3dHint: "In MapMaker's 3D view, each point becomes a column. The taller the column, the bigger the number. The Size slider sets how thick the columns are.",
+  columns3dHint: "In the 3D view, each point becomes a column. The taller the column, the bigger the number. The Size slider sets how thick the columns are.",
   sumColumns: "In 3D, columns show {size}.",
   pieColumns: "Columns in each pie",
   pieColumnsHint: "Choose {min} to {max}. Each pie is sized by the total of the columns chosen.",
   swapLatLon: "Swap latitude and longitude",
   swappedLatLon: "Swapped latitude and longitude: {n} points.",
   swapNoPoints: "Swapping them would leave no points on the map, so they're as they were.",
-  addedPoints: "Added {n} point(s). To keep them, save the map in MapMaker (signed in), or keep your CSV file to add them again.",
-  addedAreas: "Added {n} area(s). To keep them, save the map in MapMaker (signed in), or keep your CSV file to add them again.",
+  addedPoints: "Added {n} point(s). To keep them, save the map (signed in), or keep your CSV file to add them again.",
+  addedAreas: "Added {n} area(s). To keep them, save the map (signed in), or keep your CSV file to add them again.",
   layerFailed: "Couldn't add “{title}”.",
   pickLatLon: "We couldn't find latitude and longitude columns. Which columns hold them? If one column holds both (copied from the Coordinates tool, say), choose it in both boxes.",
   latColumn: "Latitude column", lonColumn: "Longitude column", useColumns: "Use these columns",
@@ -121,9 +121,9 @@ export const S = {
 
   // About
   aboutHeading: "AtlasTools (pilot)",
-  aboutBody: "Add your own data to MapMaker from a CSV file, choose how it looks, and filter what the map shows. This is a pilot, to test the idea before it is built into MapMaker.",
-  aboutPrivacy: "Privacy: this extension collects nothing. It has no account, sends no data anywhere, keeps nothing on this device and uses no tracking. A CSV file you add is read here, in this browser tab. The extension never uploads it. If you are signed in and save the map with MapMaker's Save map, MapMaker saves the added data in your map in your school's ArcGIS Online, like the rest of the map. The only thing it fetches is country outlines from Esri's World Countries layer, when rows are placed by country.",
-  aboutWhere: "It runs only on National Geographic MapMaker's pages: that is the only access it asks the browser for.",
+  aboutBody: "Add your own data to an Atlas app, such as National Geographic MapMaker, from a CSV file, choose how it looks, and filter what the map shows. An experimental pilot of features before they are built into Atlas; not an official Esri or National Geographic product.",
+  aboutPrivacy: "Privacy: this extension collects nothing. It has no account, sends no data anywhere, keeps nothing on this device and uses no tracking. A CSV file you add is read here, in this browser tab. The extension never uploads it. If you are signed in and save the map with the app's Save map, the app saves the added data in your map in your organization's ArcGIS Online, like the rest of the map. The only thing it fetches is country outlines from Esri's World Countries layer, when rows are placed by country.",
+  aboutWhere: "It runs only on ArcGIS Atlas apps on arcgis.com: that is the only access it asks the browser for.",
   aboutCredit: "Created by Jason Sawle",
   versions: "Versions", component: "Part", version: "Version"
 };

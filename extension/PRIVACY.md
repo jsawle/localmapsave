@@ -1,5 +1,7 @@
 # AtlasTools (pilot): privacy
 
+An experimental pilot. Not an official Esri or National Geographic product.
+
 **This extension collects nothing.**
 
 - It has no account and no sign-in of its own.
@@ -18,14 +20,15 @@
 - **Country outlines.** When a spreadsheet's rows are placed by country, the extension fetches outlines from Esri's
   public World Countries (Generalized) layer (`services.arcgis.com`). The request sends only the two-letter codes of the
   countries found in the file (for example `'FR','KE'`), nothing else from it.
-- **MapMaker's own layers.** When a student filters one of MapMaker's own layers, the counts, value lists and chart
-  come from that layer's own service, the same way MapMaker itself reads it. These requests carry no student data,
+- **The app's own layers.** When someone filters one of the app's own layers, the counts, value lists and chart
+  come from that layer's own service, the same way the app itself reads it. These requests carry no student data,
   only the filter (for example `Magnitude >= 6`).
 
 ## Where it runs
 
-Only on National Geographic MapMaker (`https://www.arcgis.com/apps/instant/atlas/`, with MapMaker's app id in the
-address). It does nothing on any other page. It asks the browser for no permissions other than running on those pages.
+Only on ArcGIS Atlas apps, such as National Geographic MapMaker: `https://www.arcgis.com/apps/instant/atlas/` and the
+same address on an organization's own `maps.arcgis.com` site. It does nothing on any other page. It asks the browser
+for no permissions other than running on those pages.
 
 ## The code
 
