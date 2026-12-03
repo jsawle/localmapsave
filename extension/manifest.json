@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "AtlasTools (pilot)",
   "short_name": "AtlasTools",
-  "version": "0.4.1",
+  "version": "0.4.2",
   "description": "Pilot for schools: add your own CSV data to National Geographic MapMaker, style it, and filter what the map shows. Collects nothing.",
   "content_scripts": [
     {

@@ -1,6 +1,6 @@
 # AtlasTools (pilot): a guide for school IT teams
 
-This guide is for reviewing the extension and installing it for a pilot class. Version 0.4.1.
+This guide is for reviewing the extension and installing it for a pilot class. Version 0.4.2.
 
 ## What it does
 
@@ -17,7 +17,9 @@ It adds three things to National Geographic MapMaker:
 
 - It doesn't save or open map files (the earlier pilot did; that feature was removed for this version).
 - It doesn't store anything, send anything or track anything. See [PRIVACY.md](PRIVACY.md).
-- It doesn't change MapMaker's own maps or anyone's data. Added data lives in the browser tab until it's closed.
+- It doesn't change anyone's data. Added data lives in the browser tab until it's closed, unless a signed-in student
+  saves the map with MapMaker's own Save map: MapMaker then keeps the added layer, with its rows, in that student's map
+  in your ArcGIS Online organisation.
 
 ## Things to check in your review
 
@@ -25,7 +27,7 @@ It adds three things to National Geographic MapMaker:
 |---|---|
 | Permissions | None beyond running on MapMaker's pages (`https://www.arcgis.com/apps/instant/atlas/*`). Stores show this as access to data on www.arcgis.com. The code also checks MapMaker's app id and does nothing on any other ArcGIS app. |
 | Network requests | Only Esri's public World Countries layer (country outlines), and MapMaker's own layer services when a student filters one of MapMaker's layers. |
-| Student data | None collected. CSV files are read in the browser and never uploaded. |
+| Student data | None collected by the extension. CSV files are read in the browser; the extension never uploads them. A signed-in student who saves the map with MapMaker's Save map stores the added rows in their map in your ArcGIS Online organisation, as with any map content. |
 | Storage | None: no cookies, local storage, IndexedDB or files. |
 | Remote code | None. Everything runs from the installed package. |
 | Effect on MapMaker | Works inside MapMaker's own panels. If MapMaker changes and the extension can't find what it needs, it turns its buttons off and says so; MapMaker keeps working. |
@@ -62,7 +64,8 @@ version for each part.
 
 ## What students should know
 
-- Added data stays while the map is open. Keep the CSV file to add it again later.
+- Added data stays while the map is open. To keep it, save the map in MapMaker while signed in, or keep the CSV file to
+  add it again. A saved map holds the rows from the file.
 - The browser asks before leaving the page if data has been added.
 - Filters change what's shown, not the data.
 
@@ -70,5 +73,6 @@ version for each part.
 
 - The Add data, Change style and Filter panels work in MapMaker's 2D view. Switching to 3D closes them.
 - Filters on MapMaker's own layers show in 2D only (MapMaker's 3D view has its own copies of those layers).
-- Not tested: whether MapMaker's own *Save map* (for signed-in users) keeps added spreadsheet layers.
+- MapMaker's own *Save map* (signed in) keeps added spreadsheet layers (checked 2 Dec 2026). Not yet checked: whether
+  it also keeps filters and the Show as columns in 3D setting.
 - The Safari version has not been built or tested yet (it needs a Mac with Xcode; see SAFARI.md).

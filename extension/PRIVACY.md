@@ -5,8 +5,12 @@
 - It has no account and no sign-in of its own.
 - It sends no data anywhere. There is no analytics, no tracking and no advertising.
 - It stores nothing on the device: no cookies, no browser storage, no IndexedDB, no files.
-- A CSV file a student adds is read in that browser tab only. It is never uploaded. It is gone when the map is closed.
-  The browser asks before the page is closed or reloaded while added data is on the map.
+- A CSV file a student adds is read in that browser tab. The extension never uploads it. Unsaved, it is gone when the
+  map is closed, and the browser asks before the page is closed or reloaded while added data is on the map.
+- **Saving with MapMaker.** If a signed-in student saves the map with MapMaker's own **Save map**, MapMaker saves the
+  added layer, including its rows, in the student's map in the school's ArcGIS Online organisation, like any other
+  content in the map. That is MapMaker's save, under the school's existing ArcGIS Online arrangements, not something the
+  extension sends.
 - Filters change only what the map shows. They don't change anyone's data.
 
 ## What it fetches

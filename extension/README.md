@@ -1,4 +1,4 @@
-# AtlasTools — pilot browser extension (v0.4.1)
+# AtlasTools — pilot browser extension (v0.4.2)
 
 A browser extension for **Chrome, Edge and Safari**, for a pilot with selected schools. It adds two things to National
 Geographic MapMaker, inside MapMaker's own panels:
@@ -27,8 +27,8 @@ Version 0.4.1 renamed the extension AtlasTools (it was MapMaker Add Data in 0.4.
 
 | File | For |
 |---|---|
-| `packages/atlastools-chromium-v0.4.1.zip` | Chrome Web Store and Microsoft Edge Add-ons (the same package works in both); also Load unpacked for testing |
-| `packages/atlastools-safari-v0.4.1.zip` | Apple's Safari packager (Xcode or App Store Connect) |
+| `packages/atlastools-chromium-v0.4.2.zip` | Chrome Web Store and Microsoft Edge Add-ons (the same package works in both); also Load unpacked for testing |
+| `packages/atlastools-safari-v0.4.2.zip` | Apple's Safari packager (Xcode or App Store Connect) |
 
 For a teacher's own test on Chrome or Edge: unzip the Chromium package, open `chrome://extensions` (or
 `edge://extensions`), turn on Developer mode, click **Load unpacked** and choose the folder. Students on managed devices
@@ -61,8 +61,9 @@ need it published to a store and installed by their IT team (SCHOOLS.md).
 - MapMaker's Save panel has only its own Screenshot and Save map again.
 - Accessibility audit of the Add data panel, Filter panel and About box: every control named, no duplicate ids, all
   text at least 4.5:1 contrast, targets at least 24 px; About opens with focus on Close.
-- Not tested: Safari (needs a Mac); screen readers by a person; managed Chromebooks; MapMaker's own Save map with added
-  data (needs a signed-in account).
+- MapMaker's own Save map, signed in, keeps added spreadsheet data in the saved map (checked by Jason, 2 Dec 2026).
+- Not tested: Safari (needs a Mac); screen readers by a person; managed Chromebooks; whether a saved map also keeps
+  filters and the Show as columns in 3D setting, and Change style on a reopened map.
 
 ## Versions
 
@@ -70,7 +71,7 @@ Shown in the About box (Add data panel → About AtlasTools).
 
 | Part | Version |
 |---|---|
-| Extension | 0.4.1 |
+| Extension | 0.4.2 |
 | Add data panel | 0.3 |
 | Filter panel | 1.0 |
 | Places in MapMaker's panels | 2.0 |

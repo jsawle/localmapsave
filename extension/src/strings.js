@@ -20,7 +20,7 @@ export const S = {
   unsupported: "This version of MapMaker isn't supported by AtlasTools yet, so its buttons are turned off.",
   excel: "That's an Excel or spreadsheet file. Save it (or download it) as CSV, then add that file.",
   notCsv: "Add data takes a CSV file.",
-  staysHere: "Your file stays on this device: it isn't uploaded anywhere.",
+  staysHere: "Your file is read on this device. Nothing is uploaded unless you save the map in MapMaker.",
 
   // Add data and Change style (AtlasLab 5.0 wording)
   dataLooksGood: "Looks good. Here's how we'll map it.",
@@ -67,8 +67,8 @@ export const S = {
   swapLatLon: "Swap latitude and longitude",
   swappedLatLon: "Swapped latitude and longitude: {n} points.",
   swapNoPoints: "Swapping them would leave no points on the map, so they're as they were.",
-  addedPoints: "Added {n} point(s). They stay while this map is open. Keep your CSV file to add them again.",
-  addedAreas: "Added {n} area(s). They stay while this map is open. Keep your CSV file to add them again.",
+  addedPoints: "Added {n} point(s). To keep them, save the map in MapMaker (signed in), or keep your CSV file to add them again.",
+  addedAreas: "Added {n} area(s). To keep them, save the map in MapMaker (signed in), or keep your CSV file to add them again.",
   layerFailed: "Couldn't add “{title}”.",
   pickLatLon: "We couldn't find latitude and longitude columns. Which columns hold them? If one column holds both (copied from the Coordinates tool, say), choose it in both boxes.",
   latColumn: "Latitude column", lonColumn: "Longitude column", useColumns: "Use these columns",
@@ -123,7 +123,7 @@ export const S = {
   // About
   aboutHeading: "AtlasTools (pilot)",
   aboutBody: "Add your own data to MapMaker from a CSV file, choose how it looks, and filter what the map shows. This is a pilot, to test the idea before it is built into MapMaker.",
-  aboutPrivacy: "Privacy: this extension collects nothing. It has no account, sends no data anywhere, keeps nothing on this device and uses no tracking. A CSV file you add is read here, in this browser tab, and is gone when the map is closed. The only thing it fetches is country outlines from Esri's World Countries layer, when rows are placed by country.",
+  aboutPrivacy: "Privacy: this extension collects nothing. It has no account, sends no data anywhere, keeps nothing on this device and uses no tracking. A CSV file you add is read here, in this browser tab. The extension never uploads it. If you are signed in and save the map with MapMaker's Save map, MapMaker saves the added data in your map in your school's ArcGIS Online, like the rest of the map. The only thing it fetches is country outlines from Esri's World Countries layer, when rows are placed by country.",
   aboutWhere: "It runs only on National Geographic MapMaker's pages: that is the only access it asks the browser for.",
   aboutCredit: "Created by Jason Sawle",
   versions: "Versions", component: "Part", version: "Version"
