@@ -1,0 +1,74 @@
+# MapMaker Add Data (pilot): a guide for school IT teams
+
+This guide is for reviewing the extension and installing it for a pilot class. Version 0.4.0.
+
+## What it does
+
+It adds three things to National Geographic MapMaker:
+
+- **Add data:** a student adds a CSV file (up to 10 MB and 1,000 rows), chooses how it looks (points, sized or coloured
+  by a column, pie charts, or countries shaded by a number), and it appears on the map. Also from the Add layer window
+  ("My data (CSV)") or by dropping the file on the map.
+- **Filter:** in MapMaker's Map layers panel, any feature layer has a Filter action. Students pick conditions ("Magnitude
+  is at least 6"); the panel says the filter back as a sentence with how many features are shown and hidden.
+- **3D:** spreadsheet layers, and their filters, appear in MapMaker's 3D view too. Points can be shown as columns.
+
+## What it doesn't do
+
+- It doesn't save or open map files (the earlier pilot did; that feature was removed for this version).
+- It doesn't store anything, send anything or track anything. See [PRIVACY.md](PRIVACY.md).
+- It doesn't change MapMaker's own maps or anyone's data. Added data lives in the browser tab until it's closed.
+
+## Things to check in your review
+
+| Question | Answer |
+|---|---|
+| Permissions | None beyond running on MapMaker's pages (`https://www.arcgis.com/apps/instant/atlas/*`). Stores show this as access to data on www.arcgis.com. The code also checks MapMaker's app id and does nothing on any other ArcGIS app. |
+| Network requests | Only Esri's public World Countries layer (country outlines), and MapMaker's own layer services when a student filters one of MapMaker's layers. |
+| Student data | None collected. CSV files are read in the browser and never uploaded. |
+| Storage | None: no cookies, local storage, IndexedDB or files. |
+| Remote code | None. Everything runs from the installed package. |
+| Effect on MapMaker | Works inside MapMaker's own panels. If MapMaker changes and the extension can't find what it needs, it turns its buttons off and says so; MapMaker keeps working. |
+| Accessibility | Keyboard and screen-reader labels on every control, focus kept and returned, WCAG 2.1 AA text contrast, 24-pixel minimum targets, works in Windows high-contrast mode. Checked with an automated audit of each panel (Dec 2026). Not yet tested with NVDA, JAWS or VoiceOver by a person. |
+| Source code | Public: https://github.com/jsawle/localmapsave (folder `extension/`). |
+
+## Installing it
+
+Start with a small test group, then the pilot classes.
+
+**Chromebooks and managed Chrome (Google Admin console)**
+1. Devices → Chrome → Apps & extensions → Users & browsers.
+2. Choose the test organizational unit.
+3. Add the extension by its Chrome Web Store ID, set it to **Force install** (or Force install + pin), and save.
+4. Check on a test Chromebook, then repeat for the pilot classes' organizational unit.
+
+**Microsoft Edge (Intune or Group Policy)**
+Add the extension's Microsoft Edge Add-ons ID to the *Control which extensions are installed silently*
+(ExtensionInstallForcelist) policy for the pilot group. Edge can also install it from the Chrome Web Store if your
+policy allows Chrome Web Store extensions.
+
+**Safari (Macs and iPads)**
+Safari extensions come inside an app from the App Store. Once it is published, deploy that app with your device
+management (MDM). Students may then need to turn the extension on in Safari's settings. See [SAFARI.md](SAFARI.md).
+
+## Removing it
+
+Remove it from the force-install list (or block it). It leaves nothing behind on devices.
+
+## Updates
+
+Store updates install automatically. The version is in the extension's About box (in the Add data panel), with a
+version for each part.
+
+## What students should know
+
+- Added data stays while the map is open. Keep the CSV file to add it again later.
+- The browser asks before leaving the page if data has been added.
+- Filters change what's shown, not the data.
+
+## Known limits
+
+- The Add data, Change style and Filter panels work in MapMaker's 2D view. Switching to 3D closes them.
+- Filters on MapMaker's own layers show in 2D only (MapMaker's 3D view has its own copies of those layers).
+- Not tested: whether MapMaker's own *Save map* (for signed-in users) keeps added spreadsheet layers.
+- The Safari version has not been built or tested yet (it needs a Mac with Xcode; see SAFARI.md).
