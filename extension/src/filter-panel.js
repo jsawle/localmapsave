@@ -271,8 +271,8 @@ function card(c, i) {
 }
 
 // ---------------------------------------------------------------- the chart of a number field's values
-// The bars come from the SDK's histogram (as 5.0) for a layer from a service, or are counted here for a spreadsheet layer
-// (all its rows are in the browser). Bars the condition keeps are blue; the rest grey; a line marks the average.
+// The bars are counted here: from the rows themselves for a spreadsheet layer (all its rows are in the browser), or by
+// asking a layer from a service for its range and a count per bar. Bars the condition keeps are blue; the rest grey; a line marks the average.
 async function histogramOf(c) {
   const l = st.layer, where = st.base || "1=1";
   if (st.stats.has(c.field)) return st.stats.get(c.field);
@@ -290,13 +290,20 @@ async function histogramOf(c) {
         }
       }
     } else {
-      const [summaryStatistics, histogram] = await Promise.all([requireModule("esri/smartMapping/statistics/summaryStatistics"), requireModule("esri/smartMapping/statistics/histogram")]);
-      if (summaryStatistics && histogram) {
-        const s = await summaryStatistics({ layer: l, field: c.field, sqlWhere: st.base || undefined });
-        if (s && Number.isFinite(s.min) && Number.isFinite(s.max) && s.max > s.min) {
-          const r = await histogram({ layer: l, field: c.field, numBins: BINS, minValue: s.min, maxValue: s.max, sqlWhere: st.base || undefined });
-          h = { min: s.min, max: s.max, avg: Number.isFinite(s.avg) ? s.avg : null, bins: r.bins };
-        }
+      // A layer from a service: its lowest, highest and average values, then how many fall in each bar (counts only,
+      // so nothing more than numbers comes back). MapMaker's module loader has no histogram helper.
+      const r = await l.queryFeatures({ where, returnGeometry: false, outStatistics: [
+        { statisticType: "min", onStatisticField: c.field, outStatisticFieldName: "mn" },
+        { statisticType: "max", onStatisticField: c.field, outStatisticFieldName: "mx" },
+        { statisticType: "avg", onStatisticField: c.field, outStatisticFieldName: "av" }] });
+      const a = (r.features[0] || {}).attributes || {}, min = Number(a.mn), max = Number(a.mx), avg = Number(a.av);
+      if (Number.isFinite(min) && Number.isFinite(max) && max > min) {
+        const w = (max - min) / BINS, inner = where === "1=1" ? "" : "(" + where + ") AND ";
+        const counts = await Promise.all(Array.from({ length: BINS }, (_, k) => {
+          const lo = min + k * w, hi = min + (k + 1) * w;
+          return l.queryFeatureCount({ where: inner + c.field + " >= " + lo + " AND " + c.field + (k === BINS - 1 ? " <= " : " < ") + hi });
+        }));
+        h = { min, max, avg: Number.isFinite(avg) ? avg : null, bins: counts.map((count, k) => ({ minValue: min + k * w, maxValue: min + (k + 1) * w, count })) };
       }
     }
   } catch (e) { console.warn("[MapMaker Add Data] chart", e); h = null; }
