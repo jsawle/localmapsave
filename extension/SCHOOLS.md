@@ -9,8 +9,9 @@ It adds three things to National Geographic MapMaker:
 - **Add data:** a student adds a CSV file (up to 10 MB and 1,000 rows), chooses how it looks (points, sized or coloured
   by a column, pie charts, or countries shaded by a number), and it appears on the map. Also from the Add layer window
   ("My data (CSV)") or by dropping the file on the map.
-- **Filter:** in MapMaker's Map layers panel, any feature layer has a Filter action. Students pick conditions ("Magnitude
-  is at least 6"); the panel says the filter back as a sentence with how many features are shown and hidden.
+- **Show only (a filter):** in the Map layers panel, any feature layer has a **Show only** button in an AtlasTools
+  group. Students build a sentence ("Show points where Magnitude is at least 6"), and the panel says how many are shown
+  and hidden.
 - **3D:** spreadsheet layers, and their filters, appear in MapMaker's 3D view too. Points can be shown as columns.
 
 ## What it doesn't do
@@ -67,11 +68,11 @@ version for each part.
 - Added data stays while the map is open. To keep it, save the map in MapMaker while signed in, or keep the CSV file to
   add it again. A saved map holds the rows from the file.
 - The browser asks before leaving the page if data has been added.
-- Filters change what's shown, not the data.
+- Show only changes what's shown, not the data. Clear all shows everything again.
 
 ## Known limits
 
-- The Add data, Change style and Filter panels work in 2D and 3D. Switching between them closes an open panel.
+- The Add data, Change style and Show only panels work in 2D and 3D. Switching between them closes an open panel.
 - A filter on one of MapMaker's own layers shows in the view it was set in (MapMaker's 3D view has its own copies of
   those layers). Filters on spreadsheet layers show in both.
 - MapMaker's own *Save map* (signed in) keeps added spreadsheet layers (checked 2 Dec 2026). Not yet checked: whether

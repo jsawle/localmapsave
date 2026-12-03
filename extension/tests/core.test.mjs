@@ -1,7 +1,7 @@
 // node tests/core.test.mjs
 import assert from "node:assert/strict";
 import { readFileSync, readdirSync } from "node:fs";
-import { opFor3d, opSignature, MAX_ROWS } from "../src/core.js";
+import { opFor3d, opSignature, MAX_ROWS, geometryNoun, legendField, isCodeLike, FEW_VALUES } from "../src/core.js";
 import { dataDefToOperationalLayer, operationalLayerToDataDef, COLUMNS_3D_PROP } from "../vendor/atlaslab/doc.js";
 import { readCsv, buildLayerData, pickAutoFields, buildLayerDef, columnScale, DATA_STYLES } from "../vendor/atlaslab/csv.js";
 import { buildWhere, parseWhere, describeFilter, conditionComplete, filterFields, OPERATORS } from "../vendor/atlaslab/filter.js";
@@ -101,5 +101,18 @@ test("the manifest: a short description, and only Atlas app addresses", () => {
   assert.ok(m.description.length <= 132, "Chrome allows 132 characters");
   assert.equal(m.permissions, undefined); assert.equal(m.host_permissions, undefined);
   for (const cs of m.content_scripts) for (const u of cs.matches) assert.match(u, /^https:\/\/(www|\*\.maps)\.arcgis\.com\/apps\/instant\/atlas\/\*$/);
+});
+test("Show only: counts name what they count; the legend's field comes first; codes aren't amounts", () => {
+  assert.equal(geometryNoun("polygon", 847), "areas"); assert.equal(geometryNoun("polygon", 1), "area");
+  assert.equal(geometryNoun("point", 3), "points"); assert.equal(geometryNoun("polyline", 2), "lines"); assert.equal(geometryNoun(undefined, 2), "places");
+  assert.equal(legendField({ type: "uniqueValue", field1: "BIOME_NAME" }), "BIOME_NAME");
+  assert.equal(legendField({ type: "classBreaks", field: "POP" }), "POP");
+  assert.equal(legendField({ type: "simple", visualVariables: [{ type: "sizeInfo", field: "Height" }] }), "Height");
+  assert.equal(legendField({ type: "simple" }), null); assert.equal(legendField(null), null);
+  assert.equal(legendField({ toJSON: () => ({ field1: "Species" }) }), "Species", "an SDK renderer object");
+  assert.equal(isCodeLike(["1", "2", "14"]), true, "biome numbers");
+  assert.equal(isCodeLike([1.5, 2]), false, "amounts"); assert.equal(isCodeLike(Array.from({ length: 21 }, (_, i) => i)), false, "too many to tick");
+  assert.equal(isCodeLike([]), false);
+  assert.ok(FEW_VALUES >= 14, "14 biome names start as tick boxes");
 });
 console.log(n + " tests passed");

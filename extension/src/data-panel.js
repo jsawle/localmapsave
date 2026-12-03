@@ -14,7 +14,7 @@ import { root, $, toast, activeView, map2d, layersFromOps, insertIndex, zoomToFe
 import { PREVIEW_ID, MAX_CSV_BYTES, MAX_ROWS } from "./core.js";
 import { make3dLayer, syncNow } from "./scene-sync.js";
 
-export const PANEL_VERSION = "0.4";   // 0.4: works in MapMaker's 3D view too (preview on the 3D map; the layer is added to the 2D map, which MapMaker saves). 0.3: Show as columns in 3D. 0.2: AtlasLab 5.0 parity (styles, shape, colour, ramps, size, pie columns, swap, countries, Change style)
+export const PANEL_VERSION = "0.5";   // 0.5: "AtlasTools · pilot" at the top. 0.4: works in MapMaker's 3D view too (preview on the 3D map; the layer is added to the 2D map, which MapMaker saves). 0.3: Show as columns in 3D. 0.2: AtlasLab 5.0 parity (styles, shape, colour, ramps, size, pie columns, swap, countries, Change style)
 const COUNTRY_LAYER = "https://services.arcgis.com/P3ePLMYs2RVChkJx/arcgis/rest/services/World_Countries_(Generalized)/FeatureServer/0";
 const COLOUR_NAMES = S.colourNames.split(","), SHAPE_NAMES = S.shapeNames.split(",");
 const FIELD_LABEL = { color: "colorBy", size: "sizeBy", label: "labelBy" };
@@ -31,7 +31,7 @@ const panel = document.createElement("section");
 panel.className = "panel"; panel.hidden = true;
 panel.setAttribute("role", "dialog"); panel.setAttribute("aria-modal", "false"); panel.setAttribute("aria-labelledby", "dpH");
 panel.innerHTML = `
-  <div class="p-head"><h2 id="dpH" tabindex="-1"></h2><button type="button" class="icon-btn" data-x aria-label="${S.close}">✕</button></div>
+  <div class="p-head"><div><p class="kicker">${S.kicker}</p><h2 id="dpH" tabindex="-1"></h2></div><button type="button" class="icon-btn" data-x aria-label="${S.close}">✕</button></div>
   <div class="p-body">
     <p class="err" role="alert"></p>
     <div class="ll" hidden>

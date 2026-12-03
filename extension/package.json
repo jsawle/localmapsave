@@ -1,6 +1,6 @@
 {
   "name": "atlastools-extension",
-  "version": "0.5.0",
+  "version": "0.6.0",
   "description": "AtlasTools pilot browser extension (Chrome, Edge, Safari)",
   "directories": {
     "test": "tests"
