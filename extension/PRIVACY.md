@@ -1,4 +1,4 @@
-# MapMaker Add Data (pilot): privacy
+# AtlasTools (pilot): privacy
 
 **This extension collects nothing.**
 

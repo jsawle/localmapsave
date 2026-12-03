@@ -93,7 +93,7 @@ export function zoomToFeatures(v, feats, animate) {
 
 // ---------------------------------------------------------------- the extension's own UI (a shadow root)
 export const host = document.createElement("div");
-host.id = "mm-adddata-host";
+host.id = "atlastools-host";
 export const root = host.attachShadow({ mode: "open" });
 root.innerHTML = `<style>${CSS}</style>
   <div class="toast" role="status" aria-live="polite"></div>

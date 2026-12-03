@@ -90,7 +90,7 @@ export async function openFilter(l) {
   const v = view2d(); if (!v) { toast(S.twoDOnly, true); return; }
   if (st) cancel();
   closeOtherPanels(cancel);
-  try { await l.load(); } catch (e) { console.warn("[MapMaker Add Data] filter", e); toast(S.filterCantOpen, true); return; }
+  try { await l.load(); } catch (e) { console.warn("[AtlasTools] filter", e); toast(S.filterCantOpen, true); return; }
   const all = (l.fields || []).filter((f) => fieldKind(f));
   const original = filterText(l);
   const parsed = parseWhere(original, all);
@@ -291,7 +291,7 @@ async function histogramOf(c) {
         h = { min, max, avg: sum / vals.length, bins: counts.map((count, k) => ({ minValue: min + k * w, maxValue: min + (k + 1) * w, count })) };
       }
     }
-  } catch (e) { console.warn("[MapMaker Add Data] chart", e); h = null; }
+  } catch (e) { console.warn("[AtlasTools] chart", e); h = null; }
   if (st) st.stats.set(c.field, h);
   return h;
 }

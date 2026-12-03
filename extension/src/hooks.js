@@ -25,7 +25,7 @@ export const atlasToolbar = () => document.querySelector("#main-content > .toolb
  */
 export function startHooks(h) {
   let queued = false;
-  const run = () => { queued = false; try { addLayerDialog(h); layerLists(h); } catch (e) { console.warn("[MapMaker Add Data] hook", e); } };
+  const run = () => { queued = false; try { addLayerDialog(h); layerLists(h); } catch (e) { console.warn("[AtlasTools] hook", e); } };
   const obs = new MutationObserver(() => { if (!queued) { queued = true; requestAnimationFrame(run); } });
   obs.observe(document.body, { childList: true, subtree: true });
   run();

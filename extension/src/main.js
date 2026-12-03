@@ -1,4 +1,4 @@
-// ============================================================ MapMaker Add Data (pilot extension)
+// ============================================================ AtlasTools (pilot extension)
 // Runs in the MapMaker page itself (the browser's "MAIN" world: Chrome and Edge 111+, Safari with WebKit's 2024 support).
 // It finds MapMaker's live map through the map component (<arcgis-map>.view, a documented property) and the ArcGIS SDK
 // classes through MapMaker's own module loader (window.require). If either is missing (a MapMaker update), it turns
@@ -21,8 +21,8 @@ import { startHooks, atlasToolbar, HOOKS_VERSION } from "./hooks.js";
 import { startSceneSync, COLUMNS_VERSION } from "./scene-sync.js";
 
 (function () {
-  if (window.__mmAddData) return;
-  window.__mmAddData = EXT_VERSION;
+  if (window.__atlasTools) return;
+  window.__atlasTools = EXT_VERSION;
 
   // Only on MapMaker (the National Geographic MapMaker Atlas app): not on any other Atlas app or ArcGIS page.
   const ALLOWED_APPIDS = ["0cd1cdee853c413a84bfe4b9a6931f0d"];
@@ -84,7 +84,7 @@ import { startSceneSync, COLUMNS_VERSION } from "./scene-sync.js";
   function disable(msg) {
     state.disabled = true;
     for (const b of bar.querySelectorAll("button")) { b.disabled = true; b.title = msg; }
-    console.warn("[MapMaker Add Data]", msg);
+    console.warn("[AtlasTools]", msg);
   }
 
   // ---------------------------------------------------------------- drag and drop a CSV file; leaving the page

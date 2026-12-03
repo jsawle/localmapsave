@@ -1,4 +1,4 @@
-# MapMaker Add Data — pilot browser extension (v0.4.0)
+# AtlasTools — pilot browser extension (v0.4.1)
 
 A browser extension for **Chrome, Edge and Safari**, for a pilot with selected schools. It adds two things to National
 Geographic MapMaker, inside MapMaker's own panels:
@@ -19,7 +19,7 @@ Spreadsheet layers, their filters and their columns carry into MapMaker's 3D vie
 **For schools:** it collects nothing, stores nothing and sends nothing (see [PRIVACY.md](PRIVACY.md)). The guide for
 school IT teams is [SCHOOLS.md](SCHOOLS.md). Building the Safari version: [SAFARI.md](SAFARI.md).
 
-Version 0.4.0 removed local save (.amap files). The version with local save is 0.3.0, on the `extension-columns` branch.
+Version 0.4.1 renamed the extension AtlasTools (it was MapMaker Add Data in 0.4.0). Version 0.4.0 removed local save (.amap files). The version with local save is 0.3.0, on the `extension-columns` branch.
 
 ## Packages
 
@@ -27,8 +27,8 @@ Version 0.4.0 removed local save (.amap files). The version with local save is 0
 
 | File | For |
 |---|---|
-| `packages/mapmaker-add-data-chromium-v0.4.0.zip` | Chrome Web Store and Microsoft Edge Add-ons (the same package works in both); also Load unpacked for testing |
-| `packages/mapmaker-add-data-safari-v0.4.0.zip` | Apple's Safari packager (Xcode or App Store Connect) |
+| `packages/atlastools-chromium-v0.4.1.zip` | Chrome Web Store and Microsoft Edge Add-ons (the same package works in both); also Load unpacked for testing |
+| `packages/atlastools-safari-v0.4.1.zip` | Apple's Safari packager (Xcode or App Store Connect) |
 
 For a teacher's own test on Chrome or Edge: unzip the Chromium package, open `chrome://extensions` (or
 `edge://extensions`), turn on Developer mode, click **Load unpacked** and choose the folder. Students on managed devices
@@ -66,11 +66,11 @@ need it published to a store and installed by their IT team (SCHOOLS.md).
 
 ## Versions
 
-Shown in the About box (Add data panel → About this pilot).
+Shown in the About box (Add data panel → About AtlasTools).
 
 | Part | Version |
 |---|---|
-| Extension | 0.4.0 |
+| Extension | 0.4.1 |
 | Add data panel | 0.3 |
 | Filter panel | 1.0 |
 | Places in MapMaker's panels | 2.0 |
@@ -82,7 +82,7 @@ Shown in the About box (Add data panel → About this pilot).
 
 ## Developing
 
-`npm install`, `npm run build` (writes `dist/mapmaker-adddata.js`; the build fails if the code contains evaluated text,
+`npm install`, `npm run build` (writes `dist/atlastools.js`; the build fails if the code contains evaluated text,
 storage, cookies or tracking calls), `npm test` (the pure parts: filters, limits, 3D copies, messages, no storage or
 network calls), `npm run package` (the store packages). The vendored AtlasLab files are listed in
 `vendor/atlaslab/SOURCE.md`.

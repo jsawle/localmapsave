@@ -19,6 +19,6 @@ jobs:
         run: node atlas/tests/run.mjs
       - name: Class map review checks
         run: node class-marking/tools/test.mjs
-      - name: MapMaker Add Data extension (pilot) tests
+      - name: AtlasTools extension (pilot) tests
         run: node extension/tests/core.test.mjs
       # Atlas 5.0 (formerly atlas-sketch/) has its own tests in jsawle/AtlasLab.

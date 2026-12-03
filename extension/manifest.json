@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
-  "name": "MapMaker Add Data (pilot)",
-  "short_name": "MapMaker Data",
-  "version": "0.4.0",
+  "name": "AtlasTools (pilot)",
+  "short_name": "AtlasTools",
+  "version": "0.4.1",
   "description": "Pilot for schools: add your own CSV data to National Geographic MapMaker, style it, and filter what the map shows. Collects nothing.",
   "content_scripts": [
     {
@@ -10,7 +10,7 @@
         "https://www.arcgis.com/apps/instant/atlas/*"
       ],
       "js": [
-        "dist/mapmaker-adddata.js"
+        "dist/atlastools.js"
       ],
       "world": "MAIN",
       "run_at": "document_idle"

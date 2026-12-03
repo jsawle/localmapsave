@@ -62,7 +62,7 @@ async function toScene() {
       made.__mmlsSig = sig;
       try { made.elevationInfo = { mode: "on-the-ground" }; } catch (e) { /* drawn as it comes */ }
       made.__mmlsColumns3d = op[COLUMNS_3D_PROP] === true;
-      if (made.__mmlsColumns3d) { try { const cr = columnRenderer(made, op); if (cr) made.renderer = cr; } catch (e) { console.warn("[MapMaker Add Data] columns", e); } }
+      if (made.__mmlsColumns3d) { try { const cr = columnRenderer(made, op); if (cr) made.renderer = cr; } catch (e) { console.warn("[AtlasTools] columns", e); } }
       if (l) { const at = s.layers.indexOf(l); s.remove(l); s.add(made, at); } else s.add(made, insertIndex(s));
       l = made;
     }
@@ -92,7 +92,7 @@ export function startSceneSync() {
     if (was === null && now === "2d") return;
     busy = true;
     try { if (now === "3d" && (await toScene()) === false) mode = was; else if (now === "2d") toMap(); }   // 3D not ready yet: try again
-    catch (e) { console.warn("[MapMaker Add Data] 3D sync", e); }
+    catch (e) { console.warn("[AtlasTools] 3D sync", e); }
     finally { busy = false; }
   }, 600);
 }

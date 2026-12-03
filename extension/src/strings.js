@@ -7,7 +7,7 @@ export const S = {
   myDataTitle: "Add your own data from a CSV file",
   changeStyle: "Change style",
   about: "About",
-  aboutThis: "About this pilot",
+  aboutThis: "About AtlasTools",
   // fallback toolbar (only when MapMaker's own panels can't be found)
   addData: "Add data", toolbarLabel: "Add data to the map",
   close: "Close",
@@ -17,7 +17,7 @@ export const S = {
   tooBig: "That file is too big. Files can be up to 10 MB.",
   twoDOnly: "Switch the map to 2D to add data, change a style or filter.",
   notReady: "The map is still loading. Try again in a moment.",
-  unsupported: "This version of MapMaker isn't supported by the Add data pilot yet, so its buttons are turned off.",
+  unsupported: "This version of MapMaker isn't supported by AtlasTools yet, so its buttons are turned off.",
   excel: "That's an Excel or spreadsheet file. Save it (or download it) as CSV, then add that file.",
   notCsv: "Add data takes a CSV file.",
   staysHere: "Your file stays on this device: it isn't uploaded anywhere.",
@@ -121,7 +121,7 @@ export const S = {
   filterOp_blank: "has no value", filterOp_notBlank: "has a value",
 
   // About
-  aboutHeading: "MapMaker Add Data (pilot)",
+  aboutHeading: "AtlasTools (pilot)",
   aboutBody: "Add your own data to MapMaker from a CSV file, choose how it looks, and filter what the map shows. This is a pilot, to test the idea before it is built into MapMaker.",
   aboutPrivacy: "Privacy: this extension collects nothing. It has no account, sends no data anywhere, keeps nothing on this device and uses no tracking. A CSV file you add is read here, in this browser tab, and is gone when the map is closed. The only thing it fetches is country outlines from Esri's World Countries layer, when rows are placed by country.",
   aboutWhere: "It runs only on National Geographic MapMaker's pages: that is the only access it asks the browser for.",

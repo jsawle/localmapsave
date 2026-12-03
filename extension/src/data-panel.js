@@ -141,7 +141,7 @@ async function continueCountry(name, parsed, idx, shape) {
   if (!match.matched) return false;
   toast(S.countriesFinding);
   try { await loadCountryGeoms(match.countries.map((c) => c.iso2)); }
-  catch (e) { console.error("[MapMaker Add Data]", e); showError(S.countriesFailed); return true; }
+  catch (e) { console.error("[AtlasTools]", e); showError(S.countriesFailed); return true; }
   placeCountries({ name, parsed, idx, match, shape }, true);
   return true;
 }
@@ -339,7 +339,7 @@ function preview(frame) {
     const v = view2d(); if (!st || !v) return;
     const seq = ++previewSeq;
     let layer;
-    try { [layer] = await layersFromOps([dataDefToOperationalLayer(buildLayerDef(st, "preview", st.title), true, 1)]); } catch (e) { console.error("[MapMaker Add Data] preview", e); return; }
+    try { [layer] = await layersFromOps([dataDefToOperationalLayer(buildLayerDef(st, "preview", st.title), true, 1)]); } catch (e) { console.error("[AtlasTools] preview", e); return; }
     if (seq !== previewSeq || !st) return;   // something newer, or the panel was closed
     const old = v.map.findLayerById(PREVIEW_ID); if (old) v.map.remove(old);
     const at = st.editing ? v.map.layers.indexOf(st.editing.layer) : -1;
@@ -355,7 +355,7 @@ async function submit() {
   removePreview();
   let layer;
   try { [layer] = await layersFromOps([dataDefToOperationalLayer(def, editing ? editing.wasVisible : true, editing ? editing.layer.opacity : 1)]); }
-  catch (e) { console.error("[MapMaker Add Data]", e); toast(t("layerFailed", { title: def.title }), true); return; }
+  catch (e) { console.error("[AtlasTools]", e); toast(t("layerFailed", { title: def.title }), true); return; }
   layer.__mmlsColumns3d = def.columns3d === true;
   if (editing) {
     const at = v.map.layers.indexOf(editing.layer);

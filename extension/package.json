@@ -1,7 +1,7 @@
 {
-  "name": "mapmaker-adddata-extension",
-  "version": "0.4.0",
-  "description": "MapMaker Add Data pilot browser extension (Chrome, Edge, Safari)",
+  "name": "atlastools-extension",
+  "version": "0.4.1",
+  "description": "AtlasTools pilot browser extension (Chrome, Edge, Safari)",
   "directories": {
     "test": "tests"
   },

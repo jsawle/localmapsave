@@ -1,6 +1,6 @@
-# MapMaker Add Data (pilot): a guide for school IT teams
+# AtlasTools (pilot): a guide for school IT teams
 
-This guide is for reviewing the extension and installing it for a pilot class. Version 0.4.0.
+This guide is for reviewing the extension and installing it for a pilot class. Version 0.4.1.
 
 ## What it does
 
@@ -57,7 +57,7 @@ Remove it from the force-install list (or block it). It leaves nothing behind on
 
 ## Updates
 
-Store updates install automatically. The version is in the extension's About box (in the Add data panel), with a
+Store updates install automatically. The version is in the About AtlasTools box (in the Add data panel), with a
 version for each part.
 
 ## What students should know

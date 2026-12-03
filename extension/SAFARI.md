@@ -13,10 +13,10 @@ Status: **not built or tested yet.** The Chrome and Edge package is tested on li
 
 ## Steps (on a Mac with Xcode)
 
-1. `npm install`, then `npm run package`. This makes `packages/mapmaker-add-data-safari-v<version>.zip` and the
+1. `npm install`, then `npm run package`. This makes `packages/atlastools-safari-v<version>.zip` and the
    unzipped folder `packages/safari/`.
 2. Convert it to an Xcode project:
-   `xcrun safari-web-extension-converter packages/safari --project-location ../safari-build --bundle-identifier <your.org.mapmaker-add-data>`
+   `xcrun safari-web-extension-converter packages/safari --project-location ../safari-build --bundle-identifier <your.org.atlastools>`
 3. Build and run the project in Xcode. For local testing without signing, turn on **Allow unsigned extensions** in
    Safari's developer settings.
 4. Turn the extension on in Safari's settings (Extensions), allow it on www.arcgis.com, and open MapMaker.
