@@ -5,17 +5,18 @@
 // with how many are shown and hidden. The SQL is written and read by 5.0's own code (vendor/atlaslab/filter.js).
 // A filter is the layer's definitionExpression, as Map Viewer and 5.0 save it. While the panel is open the map previews it
 // through the layer view's filter (nothing is fetched again); Apply sets it on the layer; Cancel, ✕ and Escape put the
-// layer back as it was. It works on any feature layer in MapMaker's map: the student's spreadsheet layers and MapMaker's
-// own. A filter on a spreadsheet layer carries to 3D (scene-sync.js); MapMaker's own layers have separate 3D copies.
+// layer back as it was. It works on any feature layer in MapMaker's map, in 2D or 3D: the student's spreadsheet layers
+// and MapMaker's own. A spreadsheet layer's filter is set on both its 2D layer (the one MapMaker saves) and its 3D copy;
+// MapMaker's own layers have separate 2D and 3D copies, so their filter belongs to the view it was set in.
 
 import { SIMPLE_OPERATORS, OPERATORS, DEFAULT_OPERATOR, MAX_CONDITIONS, MAX_LIST, describeFilter, fieldKind, needsValue,
   conditionComplete, buildWhere, parseWhere, filterFields, isListOp, FILTER_VERSION as ATLAS_FILTER_VERSION } from "../vendor/atlaslab/filter.js";
 import { DATA_LAYER_PREFIX } from "../vendor/atlaslab/doc.js";
 import { S, t } from "./strings.js";
-import { root, toast, view2d, mapBox, registerPanel, closeOtherPanels, state } from "./ctx.js";
+import { root, toast, activeView, map2d, mapBox, registerPanel, closeOtherPanels, state } from "./ctx.js";
 import { PREVIEW_ID } from "./core.js";
 
-export const FILTER_PANEL_VERSION = "1.0";   // 1.0: AtlasLab 5.0's plain Filter panel in plain HTML; its SQL from 5.0's filter.js; the chart drawn here
+export const FILTER_PANEL_VERSION = "1.1";   // 1.1: works in MapMaker's 3D view too; a spreadsheet layer's filter is set on its 2D layer and its 3D copy. 1.0: AtlasLab 5.0's plain Filter panel in plain HTML; its SQL from 5.0's filter.js; the chart drawn here
 export { ATLAS_FILTER_VERSION };
 const FILTER_TYPES = new Set(["feature", "csv", "geojson", "ogc-feature", "wfs"]);
 const BINS = 20;
@@ -87,7 +88,7 @@ function requireModule(name, ms) {
  * @param {object} l a feature layer in MapMaker's 2D map
  */
 export async function openFilter(l) {
-  const v = view2d(); if (!v) { toast(S.twoDOnly, true); return; }
+  const v = activeView(); if (!v) { toast(S.notReady, true); return; }
   if (st) cancel();
   closeOtherPanels(cancel);
   try { await l.load(); } catch (e) { console.warn("[AtlasTools] filter", e); toast(S.filterCantOpen, true); return; }
@@ -112,6 +113,9 @@ export async function openFilter(l) {
   q(".fp-show").textContent = t("filterShowLayerWhere", { layer: l.title || "" });
   q(".fp-base").hidden = !st.base;
   q(".fp-3d").hidden = isData(l);
+  // a spreadsheet layer's other copy (2D when the 3D copy was chosen; the 3D copy is brought up to date on switching)
+  const m = map2d(), twin = isData(l) && m ? m.findLayerById(l.id) : null;
+  st.twin = twin && twin !== l ? twin : null;
   placePanel(); panel.hidden = false;
   render({ focusHeading: true });
   const mine = st;
@@ -380,9 +384,11 @@ function apply() {
   const l = st.layer, full = fullWhere();
   const unfinished = st.conditions.some((c) => !conditionComplete(c, st.all) && (c.value || c.value2 || (c.values && c.values.length)));
   l.definitionExpression = full || null;
+  if (st.twin) st.twin.definitionExpression = full || null;
+  const twin = st.twin;
   const msg = unfinished ? S.filterUnfinished : full && full !== st.base ? t("filterApplied", { title: l.title || "" }) : t("filterRemoved", { title: l.title || "" });
   finish();
-  if (typeof l.__mmlsOnFilter === "function") l.__mmlsOnFilter();
+  for (const x of [l, twin]) if (x && typeof x.__mmlsOnFilter === "function") x.__mmlsOnFilter();
   toast(msg, unfinished);
 }
 panel.addEventListener("click", (e) => {

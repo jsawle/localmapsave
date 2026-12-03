@@ -4,7 +4,8 @@
 // classes through MapMaker's own module loader (window.require). If either is missing (a MapMaker update), it turns
 // itself off and says so: it never breaks MapMaker.
 // What it does: add data from a CSV file (Add data panel, AtlasLab 5.0's), change a spreadsheet layer's style, filter
-// any feature layer (Filter panel, AtlasLab 5.0's), and carry spreadsheet layers into MapMaker's 3D view.
+// any feature layer (Filter panel, AtlasLab 5.0's), and carry spreadsheet layers into MapMaker's 3D view. All of it works
+// in 2D and in 3D (0.5.0).
 // What it doesn't do (0.4.0, for schools): save or open files, store anything (no cookies, storage or IndexedDB), send
 // anything anywhere, or use any browser permission. Its controls live inside MapMaker's own panels (hooks.js).
 
@@ -14,7 +15,7 @@ import { COUNTRIES_VERSION } from "../vendor/atlaslab/countries.js";
 import { DATA_LAYER_PREFIX } from "../vendor/atlaslab/doc.js";
 import { S } from "./strings.js";
 import { ICONS } from "./ui-style.js";
-import { state, host, root, $, toast, mapEl, view2d, loadSdk, waitForView, sleep, mapBox, closeOtherPanels } from "./ctx.js";
+import { state, host, root, $, toast, mapEl, activeView, loadSdk, waitForView, sleep, mapBox, closeOtherPanels } from "./ctx.js";
 import { addCsvFile, editLayer, repositionPanel, PANEL_VERSION } from "./data-panel.js";
 import { openFilter, repositionFilter, FILTER_PANEL_VERSION, ATLAS_FILTER_VERSION } from "./filter-panel.js";
 import { startHooks, atlasToolbar, HOOKS_VERSION } from "./hooks.js";
@@ -33,8 +34,8 @@ import { startSceneSync, COLUMNS_VERSION } from "./scene-sync.js";
   const csvInput = document.createElement("input"); csvInput.type = "file"; csvInput.accept = ".csv,.txt,text/csv"; csvInput.hidden = true;
   root.append(csvInput);
   csvInput.addEventListener("change", () => { const f = csvInput.files[0]; csvInput.value = ""; if (f) addCsvFile(f); });
-  function chooseCsv() { if (!view2d()) { toast(S.twoDOnly, true); return; } csvInput.click(); }
-  function filterLayer(l) { if (!view2d()) { toast(S.twoDOnly, true); return; } openFilter(l); }
+  function chooseCsv() { if (!activeView()) { toast(S.notReady, true); return; } csvInput.click(); }
+  function filterLayer(l) { if (!activeView()) { toast(S.notReady, true); return; } openFilter(l); }
 
   // ---------------------------------------------------------------- About
   const about = document.createElement("dialog");
@@ -69,12 +70,12 @@ import { startSceneSync, COLUMNS_VERSION } from "./scene-sync.js";
     const b = e.target.closest("button"); if (!b || b.disabled || state.disabled) return;
     ({ addData: chooseCsv, about: showAbout })[b.getAttribute("data-act")]();
   });
-  let was2d = true;
+  let wasMode = "2d";
   function place() {
-    // the panels work in 2D: switching to 3D closes them (anything not applied is put back)
-    const now2d = !!view2d();
-    if (was2d && !now2d) closeOtherPanels(null);
-    was2d = now2d;
+    // the panels work in 2D and 3D, on the view on screen: switching between them closes an open panel (anything not
+    // applied is put back), as its preview belongs to the view it was opened in
+    const v = activeView(), now = v ? v.type : null;
+    if (now && now !== wasMode) { closeOtherPanels(null); wasMode = now; }
     repositionPanel(); repositionFilter();
     const b = mapBox(); if (!b) return;
     // messages sit just above MapMaker's toolbar, centred on the map
@@ -90,12 +91,12 @@ import { startSceneSync, COLUMNS_VERSION } from "./scene-sync.js";
   // ---------------------------------------------------------------- drag and drop a CSV file; leaving the page
   let dragDepth = 0;
   const hasFiles = (e) => e.dataTransfer && [...e.dataTransfer.types].includes("Files");
-  window.addEventListener("dragenter", (e) => { if (!hasFiles(e) || state.disabled || !view2d()) return; dragDepth++; $(".drop").hidden = false; }, true);
+  window.addEventListener("dragenter", (e) => { if (!hasFiles(e) || state.disabled || !activeView()) return; dragDepth++; $(".drop").hidden = false; }, true);
   window.addEventListener("dragleave", () => { dragDepth = Math.max(0, dragDepth - 1); if (!dragDepth) $(".drop").hidden = true; }, true);
-  window.addEventListener("dragover", (e) => { if (hasFiles(e) && !state.disabled && view2d()) e.preventDefault(); }, true);
+  window.addEventListener("dragover", (e) => { if (hasFiles(e) && !state.disabled && activeView()) e.preventDefault(); }, true);
   window.addEventListener("drop", (e) => {
     dragDepth = 0; $(".drop").hidden = true;
-    if (!hasFiles(e) || state.disabled || !view2d()) return;
+    if (!hasFiles(e) || state.disabled || !activeView()) return;
     const f = e.dataTransfer.files[0]; if (!f) return;
     e.preventDefault(); e.stopPropagation();
     if (/\.(csv|txt)$/i.test(f.name)) addCsvFile(f); else toast(S.dropNotCsv, true);

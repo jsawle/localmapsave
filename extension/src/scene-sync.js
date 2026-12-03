@@ -4,8 +4,9 @@
 // spreadsheet is added to the 2D map, so on its own it would not be in 3D.
 // Switching to 3D: each spreadsheet layer is copied to the 3D map (drawn on the ground, as Atlas 5.0 does), made again
 // only when its style or data changed, and removed there when it was removed in 2D. Switching back to 2D: visibility and
-// opacity changed in 3D are copied back. Adding data, Change style and Filter stay in 2D, where the panels work. A filter
-// on a spreadsheet layer (its definitionExpression) is copied to its 3D copy each time.
+// opacity changed in 3D are copied back. A filter on a spreadsheet layer (its definitionExpression) is copied too.
+// Add data, Change style and Filter also work in 3D (0.5.0): they change the 2D layer, which MapMaker saves, and the 3D
+// copy is brought up to date at once (syncNow).
 // A layer set to Show as columns in 3D (5.0's atlasColumns3d) is drawn as 5.0 draws it: a cylinder on each point, its
 // height the size column's number (from zero when no value is below zero), its colour the 2D symbol's, its thickness
 // from the Size slider. The numbers come from 5.0's own columnScale (vendor/atlaslab/csv.js).
@@ -45,6 +46,27 @@ function columnRenderer(layer, op) {
   return r;
 }
 
+/**
+ * A spreadsheet layer as MapMaker's 3D view draws it: draped on the ground, pie charts as sized circles, and columns when
+ * the layer is set to Show as columns in 3D. Used for the 3D copies and for the Add data preview in 3D.
+ * @param {object} op the layer's operational-layer JSON (as the 2D map writes it)
+ * @returns {Promise<object|null>}
+ */
+export async function make3dLayer(op) {
+  const [made] = await layersFromOps([opFor3d(op)]);
+  if (!made) return null;
+  try { made.elevationInfo = { mode: "on-the-ground" }; } catch (e) { /* drawn as it comes */ }
+  made.__mmlsColumns3d = op[COLUMNS_3D_PROP] === true;
+  if (made.__mmlsColumns3d) { try { const cr = columnRenderer(made, op); if (cr) made.renderer = cr; } catch (e) { console.warn("[AtlasTools] columns", e); } }
+  return made;
+}
+/** Bring the 3D copies up to date now (after Add data or Change style in 3D). Does nothing in 2D. */
+export async function syncNow() {
+  if (mode !== "3d") return;
+  for (let i = 0; i < 50 && busy; i++) await new Promise((r) => setTimeout(r, 100));
+  busy = true;
+  try { await toScene(); } catch (e) { console.warn("[AtlasTools] 3D sync", e); } finally { busy = false; }
+}
 async function toScene() {
   const m = mapEl() && mapEl().view && mapEl().view.map;
   const sv = sceneEl() && sceneEl().view; const s = sv && sv.map;
@@ -57,12 +79,9 @@ async function toScene() {
     const two = m.findLayerById(op.id);
     let l = s.findLayerById(op.id);
     if (!l || l.__mmlsSig !== sig) {
-      const [made] = await layersFromOps([opFor3d(op)]);
+      const made = await make3dLayer(op);
       if (!made) continue;
       made.__mmlsSig = sig;
-      try { made.elevationInfo = { mode: "on-the-ground" }; } catch (e) { /* drawn as it comes */ }
-      made.__mmlsColumns3d = op[COLUMNS_3D_PROP] === true;
-      if (made.__mmlsColumns3d) { try { const cr = columnRenderer(made, op); if (cr) made.renderer = cr; } catch (e) { console.warn("[AtlasTools] columns", e); } }
       if (l) { const at = s.layers.indexOf(l); s.remove(l); s.add(made, at); } else s.add(made, insertIndex(s));
       l = made;
     }

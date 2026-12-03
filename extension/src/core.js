@@ -1,18 +1,18 @@
 // ============================================================ Versions, limits and 3D copies
 // Pure functions only (no ArcGIS SDK), so they can be unit-tested in Node.
-// 0.4.2: says that MapMaker's own Save map (signed in) keeps added data. 0.4.1: renamed AtlasTools (was MapMaker Add Data). 0.4.0: the extension no longer saves or opens map files. It adds spreadsheet data to MapMaker, styles it, and filters
+// 0.5.0: Add data, Change style and Filter work in MapMaker's 3D view too. 0.4.2: says that MapMaker's own Save map (signed in) keeps added data. 0.4.1: renamed AtlasTools (was MapMaker Add Data). 0.4.0: the extension no longer saves or opens map files. It adds spreadsheet data to MapMaker, styles it, and filters
 // layers. The version with local save (.amap) is 0.3.0, kept on the extension-columns branch.
 
 import { DATA_LAYER_PREFIX } from "../vendor/atlaslab/doc.js";
 
-export const EXT_VERSION = "0.4.2";
+export const EXT_VERSION = "0.5.0";
 export const PREVIEW_ID = DATA_LAYER_PREFIX + "preview";
 // Limits on what a student can add, so a large file can't stall a school laptop.
 export const MAX_CSV_BYTES = 10 * 1024 * 1024;   // 10 MB
 export const MAX_ROWS = 1000;                     // the same limit as AtlasLab 5.0
 
 // ---------------------------------------------------------------- spreadsheet layers in MapMaker's 3D view
-export const SCENE_SYNC_VERSION = "1.2";   // 1.2: a filter on a spreadsheet layer carries to 3D. 1.1: Show as columns in 3D (Atlas 5.0's Columns in 3D)
+export const SCENE_SYNC_VERSION = "1.3";   // 1.3: brought up to date at once after changes made in 3D. 1.2: a filter on a spreadsheet layer carries to 3D. 1.1: Show as columns in 3D (Atlas 5.0's Columns in 3D)
 /**
  * A spreadsheet layer's operational-layer JSON made ready for MapMaker's 3D view: pie charts don't draw in 3D (as in
  * Atlas 5.0), so a pie chart layer becomes circles sized by the same total; everything else is unchanged.
