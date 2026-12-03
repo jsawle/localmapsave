@@ -9,7 +9,8 @@
     "build": "node build.mjs",
     "test": "node tests/core.test.mjs",
     "package": "node build.mjs --package",
-    "test:panel": "node tests/add-data-sim.mjs en-GB && node tests/add-data-sim.mjs en-US"
+    "test:panel": "node tests/add-data-sim.mjs en-GB && node tests/add-data-sim.mjs en-US",
+    "test:fit": "node tests/fit/fit.mjs"
   },
   "author": "",
   "license": "ISC",

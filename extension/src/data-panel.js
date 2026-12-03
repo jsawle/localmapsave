@@ -18,7 +18,7 @@ import { root, $, toast, activeView, map2d, layersFromOps, insertIndex, zoomToFe
 import { PREVIEW_ID, MAX_CSV_BYTES, MAX_ROWS, EXAMPLE_CSV } from "./core.js";
 import { make3dLayer, syncNow } from "./scene-sync.js";
 
-export const PANEL_VERSION = "0.6";   // 0.6: the file-needs step and example file, sentences, names on the map, More options, no Swap. 0.5: "AtlasTools · pilot" at the top. 0.4: works in MapMaker's 3D view too (preview on the 3D map; the layer is added to the 2D map, which MapMaker saves). 0.3: Show as columns in 3D. 0.2: AtlasLab 5.0 parity (styles, shape, colour, ramps, size, pie columns, swap, countries, Change style)
+export const PANEL_VERSION = "0.6.1";   // 0.6.1: fits without scrolling (smaller cards, choices on one line, the count in the heading). 0.6: the file-needs step and example file, sentences, names on the map, More options, no Swap. 0.5: "AtlasTools · pilot" at the top. 0.4: works in MapMaker's 3D view too (preview on the 3D map; the layer is added to the 2D map, which MapMaker saves). 0.3: Show as columns in 3D. 0.2: AtlasLab 5.0 parity (styles, shape, colour, ramps, size, pie columns, swap, countries, Change style)
 const COUNTRY_LAYER = "https://services.arcgis.com/P3ePLMYs2RVChkJx/arcgis/rest/services/World_Countries_(Generalized)/FeatureServer/0";
 const COLOUR_NAMES = S.colourNames.split(","), SHAPE_NAMES = S.shapeNames.split(",");
 const FIELD_LABEL = { color: "colorBy", size: "sizeBy" };
@@ -65,10 +65,9 @@ panel.innerHTML = `
           <button type="button" data-act="asPoint" aria-pressed="true">${S.countryAsPoint}</button><button type="button" data-act="asArea" aria-pressed="false">${S.countryAsArea}</button></div></div>
       <h3>${S.mapStyle}</h3>
       <div class="style-grid"></div>
-      <p class="hint needsNote"></p>
       <p class="hint styleDesc"></p>
       <div class="fieldRows"></div>
-      <label class="name">${S.layerName}<input type="text" data-f="title" maxlength="120"></label>
+      <label class="name sentence">${S.layerName} <input type="text" data-f="title" maxlength="120"></label>
       <details class="more"><summary>${S.moreOptions}</summary>
       <div class="sym-row shapeRow"><span class="sym-label" id="shapeL">${S.shape}</span><div class="row shapes" role="group" aria-labelledby="shapeL"></div></div>
       <div class="sym-row colorRow"><span class="sym-label" id="colourL">${S.colour}</span><div class="row swatches" role="group" aria-labelledby="colourL"></div></div>
@@ -77,9 +76,7 @@ panel.innerHTML = `
       <div class="sym-row sizeRow"><label class="sym-label" for="dpSize">${S.size}</label><input type="range" id="dpSize" data-f="size" min="6" max="28" value="12"><span class="sizeVal">12 px</span></div>
       <div class="col3dWrap"></div>
       </details>
-      <p class="cfg" aria-live="polite"></p>
-      <p class="hint">${S.livePreview}</p>
-      <p class="hint">${S.staysHere}</p>
+      <p class="cfg sr-only" aria-live="polite"></p>
     </div>
   </div>
   <div class="p-foot"><button type="button" class="foot-about" data-act="about">${S.aboutThis}</button><button type="button" class="secondary" data-act="cancel">${S.cancel}</button><button type="button" class="primary" data-act="submit">${S.addToMap}</button></div>`;
@@ -266,7 +263,9 @@ function fill(sel, options, value) {
 const styleText = (id) => (isAreas(st) && STYLE_TEXT_AREAS[id]) || STYLE_TEXT[id] || STYLE_TEXT_AREAS[id];
 function render() {
   const editing = !!st.editing, areas = isAreas(st), country = !editing && st.country;
-  heading(editing ? t("changeStyleTitle", { title: st.title }) : S.dataLooksGood);
+  const n = st.features.length;
+  // No scrolling (0.6.1): the heading says what was found ("Found 15 places"); the line under it only says what was skipped.
+  heading(editing ? t("changeStyleTitle", { title: st.title }) : t((areas ? "dataSummaryAreas" : "dataSummary") + (n === 1 ? "One" : ""), { n }).replace(/\.$/, ""));
   q('[data-act="submit"]').textContent = editing ? S.applyStyle : S.addToMap;
   q('[data-act="submit"]').disabled = false;
   q(".err").textContent = ""; q(".ll").hidden = true; q(".intro").hidden = true; q(".controls").hidden = false;
@@ -277,11 +276,10 @@ function render() {
     q('[data-act="asArea"]').setAttribute("aria-pressed", String(country.shape === "area"));
   }
   q(".name").hidden = editing; fld("title").value = st.title || "";
-  const n = st.features.length;
-  let s = t((areas ? "dataSummaryAreas" : "dataSummary") + (n === 1 ? "One" : ""), { n });
-  if (!editing && skippedTop) s += " " + t("dataSkippedTop", { n: skippedTop });
-  if (st.dropped && !country) s += " " + t("dataSkipped", { n: st.dropped });
-  q(".summary").textContent = editing ? "" : s; q(".summary").hidden = editing;
+  let s = "";
+  if (!editing && skippedTop) s += t("dataSkippedTop", { n: skippedTop });
+  if (st.dropped && !country) s += (s ? " " : "") + t("dataSkipped", { n: st.dropped });
+  q(".summary").textContent = editing ? "" : s; q(".summary").hidden = editing || !s;
   q(".sizeRow").hidden = areas;
   fld("size").value = st.symbolChoices.size; q(".sizeVal").textContent = st.symbolChoices.size + " px";
   renderStyles(); renderFields(); renderSymbols();
@@ -293,23 +291,23 @@ function needsText(style) {
   return r.minNumeric > 1 ? t("needNumbers", { n: r.minNumeric }) : S.needNumber;
 }
 function renderStyles() {
-  const wrap = q(".style-grid"); wrap.innerHTML = ""; let anyGreyed = false;
+  const wrap = q(".style-grid"); wrap.innerHTML = "";
   for (const style of DATA_STYLES) {
     if (isAreas(st) ? !STYLE_TEXT_AREAS[style.id] : !!style.areas) continue;
     const ok = styleAvailable(style, st);
     const b = document.createElement("button"); b.type = "button"; b.className = "style-card"; b.disabled = !ok;
     b.setAttribute("aria-pressed", String(st.style.id === style.id));
-    b.title = ok ? S[styleText(style.id)[1]] : S.styleNeeds;
+    b.title = ok ? S[styleText(style.id)[1]] : S.needsNote;
     b.innerHTML = '<span class="s-ico" aria-hidden="true"></span><span class="s-name"></span><span class="s-what"></span>';
     b.querySelector(".s-ico").textContent = style.icon; b.querySelector(".s-name").textContent = S[styleText(style.id)[0]];
     // what the style shows, or (greyed out) what it needs, in words on the card (0.6)
     b.querySelector(".s-what").textContent = ok ? S[(isAreas(st) && CARD_TEXT_AREAS[style.id]) || CARD_TEXT[style.id] || CARD_TEXT_AREAS[style.id]] : needsText(style);
-    if (!ok) anyGreyed = true;
+
     if (ok) b.addEventListener("click", () => { st.style = style; st.fieldChoices = { ...autoFields(style, st), label: st.fieldChoices.label }; renderStyles(); renderFields(); renderSymbols(); b.focus(); });
     wrap.appendChild(b);
   }
-  q(".needsNote").textContent = anyGreyed ? S.needsNote : ""; q(".needsNote").hidden = !anyGreyed;
-  q(".styleDesc").textContent = S[styleText(st.style.id)[0]] + ": " + S[styleText(st.style.id)[1]];
+  const hint = S[styleText(st.style.id)[1]];
+  q(".styleDesc").textContent = hint.charAt(0).toUpperCase() + hint.slice(1);
   // keep focus on the chosen card after re-rendering
   const pressed = wrap.querySelector('[aria-pressed="true"]'); if (pressed && root.activeElement && root.activeElement.classList && root.activeElement.classList.contains("style-card")) pressed.focus();
 }
