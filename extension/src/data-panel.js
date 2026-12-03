@@ -10,10 +10,11 @@ import { dataDefToOperationalLayer, operationalLayerToDataDef, DATA_LAYER_PREFIX
 import { countryIndex, detectCountryColumn, matchRows, normCountry, simplifyRings, insidePoint } from "../vendor/atlaslab/countries.js";
 import { COUNTRIES } from "../vendor/atlaslab/countries-data.js";
 import { S, STYLE_TEXT, STYLE_TEXT_AREAS, t } from "./strings.js";
-import { root, $, toast, view2d, layersFromOps, insertIndex, zoomToFeatures, mapBox, mapJson, registerPanel, closeOtherPanels, state } from "./ctx.js";
+import { root, $, toast, activeView, map2d, layersFromOps, insertIndex, zoomToFeatures, mapBox, mapJson, registerPanel, closeOtherPanels, state } from "./ctx.js";
 import { PREVIEW_ID, MAX_CSV_BYTES, MAX_ROWS } from "./core.js";
+import { make3dLayer, syncNow } from "./scene-sync.js";
 
-export const PANEL_VERSION = "0.3";   // 0.3: Show as columns in 3D. 0.2: AtlasLab 5.0 parity (styles, shape, colour, ramps, size, pie columns, swap, countries, Change style)
+export const PANEL_VERSION = "0.5";   // 0.5: "AtlasTools · pilot" at the top. 0.4: works in MapMaker's 3D view too (preview on the 3D map; the layer is added to the 2D map, which MapMaker saves). 0.3: Show as columns in 3D. 0.2: AtlasLab 5.0 parity (styles, shape, colour, ramps, size, pie columns, swap, countries, Change style)
 const COUNTRY_LAYER = "https://services.arcgis.com/P3ePLMYs2RVChkJx/arcgis/rest/services/World_Countries_(Generalized)/FeatureServer/0";
 const COLOUR_NAMES = S.colourNames.split(","), SHAPE_NAMES = S.shapeNames.split(",");
 const FIELD_LABEL = { color: "colorBy", size: "sizeBy", label: "labelBy" };
@@ -30,7 +31,7 @@ const panel = document.createElement("section");
 panel.className = "panel"; panel.hidden = true;
 panel.setAttribute("role", "dialog"); panel.setAttribute("aria-modal", "false"); panel.setAttribute("aria-labelledby", "dpH");
 panel.innerHTML = `
-  <div class="p-head"><h2 id="dpH" tabindex="-1"></h2><button type="button" class="icon-btn" data-x aria-label="${S.close}">✕</button></div>
+  <div class="p-head"><div><p class="kicker">${S.kicker}</p><h2 id="dpH" tabindex="-1"></h2></div><button type="button" class="icon-btn" data-x aria-label="${S.close}">✕</button></div>
   <div class="p-body">
     <p class="err" role="alert"></p>
     <div class="ll" hidden>
@@ -89,7 +90,7 @@ function showError(msg) {
 
 /** Read a CSV file and go on to the next step: style it, place it by country, or ask which columns to use. */
 export async function addCsvFile(file) {
-  if (!view2d()) { toast(S.twoDOnly, true); return; }
+  if (!activeView() || !map2d()) { toast(S.notReady, true); return; }
   if (/\.xlsx?$/i.test(file.name) || /\.(ods|numbers)$/i.test(file.name)) { toast(S.excel, true); return; }
   if (!/\.(csv|txt)$/i.test(file.name)) { toast(S.notCsv, true); return; }
   if (file.size > MAX_CSV_BYTES) { toast(S.tooBig, true); return; }
@@ -168,19 +169,23 @@ function countrySummary(country) {
 
 // ---------------------------------------------------------------- Change style (a spreadsheet layer already on the map)
 /** Open the panel for a layer added from a spreadsheet: its saved definition, as the map saves it, read back. */
+// In 3D the layer chosen is the 3D copy: its style is read from, and changed in, the 2D layer of the same id (the one
+// MapMaker saves). The copy on screen is hidden while the preview stands in for it.
 export function editLayer(layer) {
-  const v = view2d(); if (!v) { toast(S.twoDOnly, true); return; }
-  const op = (mapJson(v.map).operationalLayers || []).find((o) => o.id === layer.id);
+  const v = activeView(), m = map2d(); if (!v || !m) { toast(S.notReady, true); return; }
+  const src = m.findLayerById(layer.id) || layer;
+  const op = (mapJson(m).operationalLayers || []).find((o) => o.id === src.id);
   const def = op && operationalLayerToDataDef(op);
   const s = def && stateFromLayerDef(def);
   if (!s || !s.ok) { toast(S.styleCantChange, true); return; }
   restoreEdited(); removePreview();
-  st = s; st.title = layer.title || def.title;
-  st.editing = { layer, wasVisible: layer.visible !== false, id: def.id };
-  layer.visible = false;
+  const shown = v.map.findLayerById(src.id) || layer;
+  st = s; st.title = src.title || def.title;
+  st.editing = { layer: src, shown, wasVisible: src.visible !== false, shownVisible: shown.visible !== false, id: def.id };
+  shown.visible = false;
   render(); show(); q("#dpH").focus(); preview(false);
 }
-function restoreEdited() { if (st && st.editing) st.editing.layer.visible = st.editing.wasVisible; }
+function restoreEdited() { if (st && st.editing) st.editing.shown.visible = st.editing.shownVisible; }
 
 // ---------------------------------------------------------------- drawing the panel
 function fill(sel, options, value) {
@@ -329,27 +334,30 @@ function summary() {
 // ---------------------------------------------------------------- preview, add, apply
 export function removePreview() {
   clearTimeout(previewTimer); previewTimer = 0; previewSeq++;
-  const v = view2d(); const l = v && v.map.findLayerById(PREVIEW_ID); if (l) v.map.remove(l);
+  for (const m of [map2d(), activeView() && activeView().map]) { const l = m && m.findLayerById(PREVIEW_ID); if (l) m.remove(l); }
 }
 function preview(frame) {
   if (!st) return;
   clearTimeout(previewTimer);
   previewTimer = setTimeout(async () => {
     previewTimer = 0;
-    const v = view2d(); if (!st || !v) return;
+    const v = activeView(); if (!st || !v) return;
     const seq = ++previewSeq;
     let layer;
-    try { [layer] = await layersFromOps([dataDefToOperationalLayer(buildLayerDef(st, "preview", st.title), true, 1)]); } catch (e) { console.error("[AtlasTools] preview", e); return; }
-    if (seq !== previewSeq || !st) return;   // something newer, or the panel was closed
+    try {
+      const op = dataDefToOperationalLayer(buildLayerDef(st, "preview", st.title), true, 1);
+      layer = v.type === "3d" ? await make3dLayer(op) : (await layersFromOps([op]))[0];   // in 3D, drawn as its 3D copy will be
+    } catch (e) { console.error("[AtlasTools] preview", e); return; }
+    if (!layer || seq !== previewSeq || !st) return;   // something newer, or the panel was closed
     const old = v.map.findLayerById(PREVIEW_ID); if (old) v.map.remove(old);
-    const at = st.editing ? v.map.layers.indexOf(st.editing.layer) : -1;
+    const at = st.editing ? v.map.layers.indexOf(st.editing.shown) : -1;
     v.map.add(layer, at >= 0 ? at + 1 : insertIndex(v.map));
     if (frame) zoomToFeatures(v, st.features, false);
   }, frame ? 0 : 200);
 }
 async function submit() {
   if (!st) { close(); return; }
-  const v = view2d(); if (!v) { toast(S.twoDOnly, true); return; }
+  const v = activeView(), m = map2d(); if (!v || !m) { toast(S.notReady, true); return; }
   const editing = st.editing;
   const def = buildLayerDef(st, editing ? editing.id : "csv" + Date.now().toString(36), editing ? st.title : (fld("title").value.trim() || st.title));
   removePreview();
@@ -357,16 +365,20 @@ async function submit() {
   try { [layer] = await layersFromOps([dataDefToOperationalLayer(def, editing ? editing.wasVisible : true, editing ? editing.layer.opacity : 1)]); }
   catch (e) { console.error("[AtlasTools]", e); toast(t("layerFailed", { title: def.title }), true); return; }
   layer.__mmlsColumns3d = def.columns3d === true;
+  // The layer goes into the 2D map (the one MapMaker saves); in 3D its 3D copy is made at once.
   if (editing) {
-    const at = v.map.layers.indexOf(editing.layer);
-    v.map.remove(editing.layer);
-    v.map.add(layer, at >= 0 ? at : insertIndex(v.map));
+    const at = m.layers.indexOf(editing.layer);
+    m.remove(editing.layer);
+    m.add(layer, at >= 0 ? at : insertIndex(m));
+    editing.shown.visible = editing.shownVisible;
     st = null; close();
+    await syncNow();
     toast(t("styleChanged", { title: layer.title }));
   } else {
-    v.map.add(layer, insertIndex(v.map));
+    m.add(layer, insertIndex(m));
     const n = def.features.length, areas = def.geometryType === "polygon";
     st = null; close();
+    await syncNow();
     zoomToFeatures(v, def.features);
     toast(t(areas ? "addedAreas" : "addedPoints", { n }));
   }

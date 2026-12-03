@@ -1,6 +1,6 @@
 # AtlasTools (pilot): a guide for school IT teams
 
-This guide is for reviewing the extension and installing it for a pilot class. Version 0.4.2.
+This guide is for reviewing the extension and installing it for a pilot class. Version 0.5.0.
 
 ## What it does
 
@@ -9,8 +9,9 @@ It adds three things to National Geographic MapMaker:
 - **Add data:** a student adds a CSV file (up to 10 MB and 1,000 rows), chooses how it looks (points, sized or coloured
   by a column, pie charts, or countries shaded by a number), and it appears on the map. Also from the Add layer window
   ("My data (CSV)") or by dropping the file on the map.
-- **Filter:** in MapMaker's Map layers panel, any feature layer has a Filter action. Students pick conditions ("Magnitude
-  is at least 6"); the panel says the filter back as a sentence with how many features are shown and hidden.
+- **Show only (a filter):** in the Map layers panel, any feature layer has a **Show only** button in an AtlasTools
+  group. Students build a sentence ("Show points where Magnitude is at least 6"), and the panel says how many are shown
+  and hidden.
 - **3D:** spreadsheet layers, and their filters, appear in MapMaker's 3D view too. Points can be shown as columns.
 
 ## What it doesn't do
@@ -25,7 +26,7 @@ It adds three things to National Geographic MapMaker:
 
 | Question | Answer |
 |---|---|
-| Permissions | None beyond running on MapMaker's pages (`https://www.arcgis.com/apps/instant/atlas/*`). Stores show this as access to data on www.arcgis.com. The code also checks MapMaker's app id and does nothing on any other ArcGIS app. |
+| Permissions | None beyond running on ArcGIS Atlas apps (`https://www.arcgis.com/apps/instant/atlas/*` and `https://*.maps.arcgis.com/apps/instant/atlas/*`). Stores show this as access to data on those sites. It does nothing on any other page. |
 | Network requests | Only Esri's public World Countries layer (country outlines), and MapMaker's own layer services when a student filters one of MapMaker's layers. |
 | Student data | None collected by the extension. CSV files are read in the browser; the extension never uploads them. A signed-in student who saves the map with MapMaker's Save map stores the added rows in their map in your ArcGIS Online organisation, as with any map content. |
 | Storage | None: no cookies, local storage, IndexedDB or files. |
@@ -67,12 +68,13 @@ version for each part.
 - Added data stays while the map is open. To keep it, save the map in MapMaker while signed in, or keep the CSV file to
   add it again. A saved map holds the rows from the file.
 - The browser asks before leaving the page if data has been added.
-- Filters change what's shown, not the data.
+- Show only changes what's shown, not the data. Clear all shows everything again.
 
 ## Known limits
 
-- The Add data, Change style and Filter panels work in MapMaker's 2D view. Switching to 3D closes them.
-- Filters on MapMaker's own layers show in 2D only (MapMaker's 3D view has its own copies of those layers).
+- The Add data, Change style and Show only panels work in 2D and 3D. Switching between them closes an open panel.
+- A filter on one of MapMaker's own layers shows in the view it was set in (MapMaker's 3D view has its own copies of
+  those layers). Filters on spreadsheet layers show in both.
 - MapMaker's own *Save map* (signed in) keeps added spreadsheet layers (checked 2 Dec 2026). Not yet checked: whether
   it also keeps filters and the Show as columns in 3D setting.
 - The Safari version has not been built or tested yet (it needs a Mac with Xcode; see SAFARI.md).

@@ -53,6 +53,7 @@ th, td { text-align: left; border-bottom: 1px solid #e0e0e0; padding: 5px 4px; }
   border-radius: 6px; box-shadow: 0 4px 16px rgba(0,0,0,.25); }
 .p-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 12px 12px 10px 16px; border-bottom: 1px solid #e0e0e0; }
 .p-head h2 { font-size: 16px; }
+.kicker { margin: 0 0 2px; font-size: 12px; font-weight: 600; letter-spacing: .02em; color: #4a4a4a; text-transform: none; }
 .icon-btn { min-width: 32px; padding: 4px; font-size: 16px; }
 .p-body { padding: 12px 16px; overflow: auto; flex: 1 1 auto; }
 .p-foot { display: flex; justify-content: flex-end; gap: 8px; padding: 10px 16px; border-top: 1px solid #e0e0e0; }
@@ -96,9 +97,12 @@ th, td { text-align: left; border-bottom: 1px solid #e0e0e0; padding: 5px 4px; }
 .fp-base { background: #fff8e5; border-radius: 6px; padding: 8px 10px; font-size: 13px; }
 .fp-cond { border: 1px solid #ccc; border-radius: 6px; padding: 6px 10px 4px; margin: 0 0 10px; }
 .fp-cond legend { font-size: 13px; font-weight: 600; padding: 0 4px; color: #303030; }
-.fp-row { display: flex; align-items: flex-end; gap: 6px; }
-.fp-row label { flex: 1; }
-.fp-rm { margin-bottom: 10px; border-color: #8f8f8f; }
+.fp-intro { font-size: 14px; margin: 0 0 10px; }
+.fp-said strong { display: block; font-weight: 600; }
+.fp-row { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+.fp-lead { margin: 2px 0 6px; font-size: 15px; font-weight: 600; }
+.fp-cond select, .fp-cond input[type=text], .fp-cond input[type=number] { margin-bottom: 8px; }
+.fp-rm { border-color: #8f8f8f; }
 .fp-between { display: flex; align-items: flex-end; gap: 8px; }
 .fp-between label { flex: 1; }
 .fp-between span { padding-bottom: 18px; font-size: 14px; }
@@ -111,7 +115,8 @@ details.fp-chart { margin: 0 0 8px; }
 details.fp-chart summary { font-size: 14px; cursor: pointer; min-height: 26px; padding: 2px 0; }
 .fp-chart svg { display: block; width: 100%; height: 84px; margin: 4px 0; }
 .fp-chart .cap { font-size: 12px; color: #4a4a4a; margin: 0; }
-.fp-match select { width: 100%; }
+.fp-match { display: block; font-size: 14px; margin: 0 0 10px; }
+.fp-match select { width: 100%; margin-top: 4px; }
 .p-foot .spacer { flex: 1; }
 .foot-about { font-size: 13px; color: #00619b; text-decoration: underline; padding: 4px; margin-right: auto; }
 @media (forced-colors: active) {

@@ -21,6 +21,20 @@ export function view2d() {
   if (el.offsetParent === null && el.getClientRects().length === 0) return null;
   return v;
 }
+export const sceneEl = () => document.querySelector("arcgis-scene");
+const isShown = (el) => !!el && !(el.offsetParent === null && el.getClientRects().length === 0);
+/** MapMaker's 3D scene view, or null (not ready, or MapMaker is in 2D). */
+export function view3d() {
+  const el = sceneEl(); const v = el && el.view;
+  return v && v.type === "3d" && v.ready && v.map && isShown(el) ? v : null;
+}
+/** The view on screen, 2D or 3D, or null while neither is ready. The panels work in either. */
+export const activeView = () => view2d() || view3d();
+/**
+ * MapMaker's 2D map, whether or not it's on screen. It is the one MapMaker saves, so a spreadsheet layer is always added
+ * to it and changed in it; MapMaker's 3D view gets copies of those layers (scene-sync.js).
+ */
+export const map2d = () => { const el = mapEl(); return (el && el.view && el.view.map) || null; };
 export const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 export function loadSdk() {
   return new Promise((ok, fail) => {
@@ -111,7 +125,8 @@ export function toast(msg, isError) {
 }
 /** Where messages and the Add data panel go: the map's area, clear of MapMaker's bottom toolbar. */
 export function mapBox() {
-  const el = mapEl(); const r = el && el.getBoundingClientRect();
+  const el = isShown(mapEl()) ? mapEl() : isShown(sceneEl()) ? sceneEl() : mapEl();
+  const r = el && el.getBoundingClientRect();
   if (!r || !r.width) return null;
   const tb = document.querySelector("#main-content > .toolbar");
   const tbr = tb && tb.getBoundingClientRect();
