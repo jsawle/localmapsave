@@ -1,13 +1,14 @@
 {
-  "name": "mapmaker-localsave-extension",
-  "version": "0.2.0",
-  "description": "",
+  "name": "atlastools-extension",
+  "version": "0.4.2",
+  "description": "AtlasTools pilot browser extension (Chrome, Edge, Safari)",
   "directories": {
     "test": "tests"
   },
   "scripts": {
     "build": "node build.mjs",
-    "test": "node tests/format.test.mjs"
+    "test": "node tests/core.test.mjs",
+    "package": "node build.mjs --package"
   },
   "author": "",
   "license": "ISC",

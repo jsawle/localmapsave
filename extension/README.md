@@ -1,117 +1,89 @@
-# MapMaker Local Save — pilot browser extension (v0.2.0)
+# AtlasTools — pilot browser extension (v0.4.2)
 
-A Chrome/Edge extension for a **small pilot with selected schools**. Its controls sit inside MapMaker's own interface:
+A browser extension for **Chrome, Edge and Safari**, for a pilot with selected schools. It adds two things to National
+Geographic MapMaker, inside MapMaker's own panels:
 
-- **MapMaker's Save panel** (the toolbar's Save, or More tools › Save on smaller screens): two more tiles next to
-  Screenshot and Save map. **Save to device** saves the whole map to a file (school network drive, Google Drive folder,
-  etc.), writing back to the same file once one is open. **Open from device** reopens a saved `.amap`. Under them:
-  "Saving to …" with **Save a copy…**, the pilot version, and **About**.
-- **MapMaker's Add layer window**: a **My data (CSV)** button in its header. Add data is AtlasLab 5.0's panel: style cards
-  (Locations, By type, By size, Colour & size, Type & size, Pie charts), the columns each style uses, pie columns, shape,
-  colour, colour ramps (and reversing them), size, labels, swapping latitude and longitude, and rows placed **by
-  country** as a point or the country's outline (By number shading for areas). Up to 1,000 rows, with a live preview.
-  The panel sits to the left of the map rather than covering it, so the preview stays in view.
-- **MapMaker's Map layers panel**: layers added from a spreadsheet get a **Change style** action (palette icon), which
-  reopens the same panel with the layer's current style.
+- **Add data** (MapMaker's **Add layer** window → **My data (CSV)**, or drop a CSV file on the map): AtlasLab 5.0's Add
+  data panel. Style cards (Locations, By type, By size, Colour & size, Type & size, Pie charts), the columns each style
+  uses, shape, colour, colour ramps, size, labels, swapping latitude and longitude, rows placed **by country** (as a
+  point or the country's outline), and **Show as columns in 3D**. Up to 1,000 rows and 10 MB, with a live preview.
+  A spreadsheet layer has **Change style** in MapMaker's Map layers panel.
+- **Filter** (MapMaker's **Map layers** panel → **Filter** on any feature layer, MapMaker's own or the student's):
+  AtlasLab 5.0's plain Filter panel. "Show *Earthquakes* where", visible labels, the few conditions students use most
+  first (More… for the rest), a chart of a number field's values with the kept bars in blue, several conditions
+  (every one, or any one), and the filter said back as a sentence: "Showing trees where Height is at least 10. 3 shown,
+  2 hidden, out of 5." The action reads **Filter (on)** while a layer is filtered.
 
-Students can also drag a CSV or an `.amap` file onto the map.
+Spreadsheet layers, their filters and their columns carry into MapMaker's 3D view.
 
-Nothing is sent anywhere by the extension. Files are read and saved on the device. No account is needed. (Placing rows by
-country fetches country outlines from Esri's World Countries layer.)
+**For schools:** it collects nothing, stores nothing and sends nothing (see [PRIVACY.md](PRIVACY.md)). The guide for
+school IT teams is [SCHOOLS.md](SCHOOLS.md). Building the Safari version: [SAFARI.md](SAFARI.md).
 
-The purpose is to see whether local save and add-your-own-data get used across several lessons, so the evidence can
-decide whether to build them into the Atlas Instant App itself.
+Version 0.4.1 renamed the extension AtlasTools (it was MapMaker Add Data in 0.4.0). Version 0.4.0 removed local save (.amap files). The version with local save is 0.3.0, on the `extension-columns` branch.
 
-## Install (pilot)
+## Packages
 
-**Teacher laptop / desktop Chrome or Edge**
-1. Unzip the folder.
-2. Open `chrome://extensions` (Edge: `edge://extensions`) and turn on **Developer mode**.
-3. Click **Load unpacked** and choose the unzipped folder (the one containing `manifest.json`).
-4. Open MapMaker. The new tiles are in MapMaker's Save panel, and My data (CSV) is in Add layer.
+`npm install`, then `npm run package`:
 
-**Managed Chromebooks (students)**
-Developer mode and unpacked extensions are normally blocked on managed Chromebooks, so the district's Google Workspace
-admin has to install the extension for the pilot users. In practice that means either publishing it (e.g. as an
-unlisted Chrome Web Store item) or self-hosting it for the admin to force-install. Publishing needs an owner who can
-accept the store's developer terms. That should be agreed with Esri/National Geographic, not done personally.
+| File | For |
+|---|---|
+| `packages/atlastools-chromium-v0.4.2.zip` | Chrome Web Store and Microsoft Edge Add-ons (the same package works in both); also Load unpacked for testing |
+| `packages/atlastools-safari-v0.4.2.zip` | Apple's Safari packager (Xcode or App Store Connect) |
 
-## Where it runs
-
-Only on `https://www.arcgis.com/apps/instant/atlas/*` with MapMaker's appid (`0cd1cdee853c413a84bfe4b9a6931f0d`),
-listed in `src/main.js` (`ALLOWED_APPIDS`). It does nothing on other Atlas apps, by design for the pilot.
+For a teacher's own test on Chrome or Edge: unzip the Chromium package, open `chrome://extensions` (or
+`edge://extensions`), turn on Developer mode, click **Load unpacked** and choose the folder. Students on managed devices
+need it published to a store and installed by their IT team (SCHOOLS.md).
 
 ## How it works
 
-- It runs in the MapMaker page and finds the live map through MapMaker's map component (`<arcgis-map>.view`, a
-  documented property). It reaches the ArcGIS SDK classes (WebMap, Graphic, GraphicsLayer) through MapMaker's own module
-  loader (`window.require`). **That loader is internal to Atlas and undocumented.** If an Atlas update removes it,
-  the extension turns its buttons off and says so. It does not break MapMaker.
-- **Where the controls go** (`src/hooks.js`): MapMaker's Save panel is rebuilt each time it opens, so the tiles are added
-  whenever it appears (they copy MapMaker's own tile markup). The Add layer window is a Calcite dialog, and the button goes
-  in its documented `header-actions-end` slot. Map layers is the SDK's `<arcgis-layer-list>`, and Change style is added
-  through its documented `listItemCreatedFunction` (MapMaker's own function still runs first). If MapMaker's toolbar
-  isn't found at all, a small toolbar of the extension's own appears at the top left of the map instead.
-- **Save** writes MapMaker's own web map (`map.toJSON()`) plus the sketches, as a standard web map (Web Map
-  Specification). It uses the same layer format as AtlasLab 5.0 (`vendor/atlaslab/` is 5.0's own code), so a file opens
-  in Atlas 5.0, and a 5.0 file opens here. Each sketch also keeps its exact MapMaker symbol and pop-up (`_mm`), so it
-  reopens in MapMaker exactly as drawn. Maps locked in Atlas 5.0 are never saved over (Save makes a copy). The extension
-  itself doesn't make locked copies.
-- **Open** reloads MapMaker on the map the file came from (`mapmakerSource.webmap`). It then puts back the
-  student's changes: layers added or removed, visibility, opacity, basemap, CSV layers, sketches, bookmarks and view.
-  Reopened sketches go into MapMaker's own sketch layer, so MapMaker's Sketch tools can select and edit them.
+- A content script that runs in MapMaker's own page (`"world": "MAIN"`), only on `https://www.arcgis.com/apps/instant/atlas/*`
+  and only when the address has MapMaker's app id.
+- It reaches MapMaker's map through the map component (`<arcgis-map>.view`) and the ArcGIS SDK through MapMaker's own
+  module loader. If either is missing after a MapMaker update, it turns its buttons off and says so.
+- Its panels live in a shadow root, so its styles and MapMaker's can't affect each other.
+- The spreadsheet, style and filter logic is AtlasLab 5.0's own code (`vendor/atlaslab/`), so layers and filters come out
+  the same as in 5.0 (filters are the layer's `definitionExpression`, as Map Viewer saves them).
+- While the Filter panel is open, the map previews through the layer view's filter, so nothing is fetched again. Counts
+  are one count request after typing pauses; the chart is one request for that field's numbers (no shapes). (Twenty
+  requests at once, one per bar, were refused by ArcGIS Online as too many.)
+- MapMaker's 3D view has a separate map: spreadsheet layers are copied to it on switching (draped on the ground, pie
+  charts as sized circles, columns as cylinders), with their filters.
 
-## Tested on live MapMaker (30 Nov 2026)
+## Tested on live MapMaker (3 Dec 2026, Chromium)
 
-v0.1: Save → Open round trip on the Biomes map. Checked: hidden layer, CSV layer, sketches (point, MapMaker vector pin
-with pop-up, text) and view. Sketches editable again with MapMaker's Sketch tool.
-v0.2, in MapMaker's wide toolbar (1900 px) and compact toolbar (1024 px):
-- the tiles in the Save panel and the "Saving to … · Save a copy…" line
-- My data (CSV) in Add layer
-- a country CSV placed as points, then as outlines shaded By number with the Greens ramp and labels
-- the layer added, then Change style from Map layers (style read back exactly), reversed Oranges applied in place
-- saved and reopened with that style intact
-- point styles: pie columns, square purple 20 px markers
-Not tested in the live page: the native Save/Open windows (they were replaced by test stand-ins), managed Chromebooks,
-real classroom wifi.
-
-## Known limits
-
-- 2D only. In MapMaker's 3D mode the buttons say "switch to 2D".
-- The tiles and buttons depend on MapMaker's current panel markup. If it changes they may not appear, in which case
-  the small fallback toolbar is the way in.
-- Switching maps with MapMaker's own **Open map** can't be intercepted, so unsaved work is lost without a warning.
-  Closing or reloading the tab does warn.
-- Opening a file reloads the page (a second or two).
-- In Atlas 5.0, MapMaker's vector symbols reopen as plain coloured shapes (5.0 rebuilds sketches from colour and
-  size), and pop-up pictures that are web addresses are dropped by 5.0's file checks. In MapMaker and Map Viewer they
-  are exact.
-- Excel files: the student is asked to save as CSV first.
-- Chrome and Edge only (Manifest V3). iPads would need a separate Safari extension.
+- Add data: a trees CSV dropped on the map, styled and added.
+- Filter on the spreadsheet layer: Height at least 10 (chart, sentence, "3 shown, 2 hidden, out of 5"); Apply sets the
+  filter and the action reads Filter (on); reopening reads the filter back; a second condition (Species is one of Plane)
+  with tick boxes of the field's values; Escape puts the layer back as it was.
+- Filter on MapMaker's own Biomes layer (847 features from ArcGIS Online): a list of 250 ecoregion names to choose from,
+  a chart of Biome number, "259 shown, 588 hidden, out of 847".
+- 3D: the spreadsheet layer's filter is on its 3D copy (3 of 5 shown).
+- MapMaker's Save panel has only its own Screenshot and Save map again.
+- Accessibility audit of the Add data panel, Filter panel and About box: every control named, no duplicate ids, all
+  text at least 4.5:1 contrast, targets at least 24 px; About opens with focus on Close.
+- MapMaker's own Save map, signed in, keeps added spreadsheet data in the saved map (checked by Jason, 2 Dec 2026).
+- Not tested: Safari (needs a Mac); screen readers by a person; managed Chromebooks; whether a saved map also keeps
+  filters and the Show as columns in 3D setting, and Change style on a reopened map.
 
 ## Versions
 
+Shown in the About box (Add data panel → About AtlasTools).
+
 | Part | Version |
 |---|---|
-| Extension | 0.2.0 |
-| Map file format (.amap) | 1.0 |
-| Add data panel | 0.2 |
-| Places in MapMaker's panels | 1.0 |
-| Map file reader (AtlasLab `lib/doc.js`) | 3.6 |
+| Extension | 0.4.2 |
+| Add data panel | 0.3 |
+| Filter panel | 1.0 |
+| Places in MapMaker's panels | 2.0 |
+| Spreadsheet layers in 3D | 1.2 |
+| Columns in 3D (as AtlasLab 5.0) | 0.4 |
 | Spreadsheet import (AtlasLab `lib/csv.js`) | 3.7 |
+| Filter conditions (AtlasLab `lib/filter.js`) | 1.5 |
 | Countries (AtlasLab `lib/countries.js`) | 1.0 |
-
-Bump the extension version (manifest.json and `EXT_VERSION` in `src/format.js`) on every release, and the format
-version whenever the file layout changes.
 
 ## Developing
 
-```
-npm install
-npm test          # format tests, including that AtlasLab 5.0's reader opens the files
-npm run build     # -> dist/mapmaker-localsave.js (the file Chrome loads)
-```
-
-`dist/` is committed so the folder can be loaded unpacked straight away.
-
-Created by Jason Sawle
+`npm install`, `npm run build` (writes `dist/atlastools.js`; the build fails if the code contains evaluated text,
+storage, cookies or tracking calls), `npm test` (the pure parts: filters, limits, 3D copies, messages, no storage or
+network calls), `npm run package` (the store packages). The vendored AtlasLab files are listed in
+`vendor/atlaslab/SOURCE.md`.
