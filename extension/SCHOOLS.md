@@ -1,6 +1,6 @@
 # AtlasTools (pilot): a guide for school IT teams
 
-This guide is for reviewing the extension and installing it for a pilot class. Version 0.7.6.
+This guide is for reviewing the extension and installing it for a pilot class. Version 0.7.7.
 
 ## What it does
 
@@ -10,7 +10,7 @@ It adds three things to National Geographic MapMaker:
   by a column, pie charts, or countries shaded by a number), and it appears on the map. Also from the Add layer window
   ("My data (CSV)") or by dropping the file on the map. Before choosing a file, the panel says what the file needs and
   offers an example file to try (a made-up litter survey; it is made in the browser, not downloaded).
-- **Show only (a filter):** in the Map layers panel, any feature layer has a **Show only** button at the end of its
+- **Show only (a filter):** in the Map layers panel, any feature layer (when it is turned on) has a **Show only** button at the end of its
   row of tools. Students build a sentence ("Show points where Magnitude is at least 6"), and the panel says how many are shown
   and hidden.
 - **3D:** spreadsheet layers, and their filters, appear in MapMaker's 3D view too. Points can be shown as columns.

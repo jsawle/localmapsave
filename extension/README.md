@@ -1,4 +1,4 @@
-# AtlasTools — pilot browser extension (v0.7.6)
+# AtlasTools — pilot browser extension (v0.7.7)
 
 A browser extension for **Chrome, Edge and Safari**, for a pilot with selected schools, distributors and colleagues. It
 adds two things to **any ArcGIS Atlas app** (National Geographic MapMaker, or a distributor's own Atlas app), inside the
@@ -58,8 +58,8 @@ Version 0.4.1 renamed the extension AtlasTools (it was MapMaker Add Data in 0.4.
 
 | File | For |
 |---|---|
-| `packages/atlastools-chromium-v0.7.6.zip` | Chrome Web Store and Microsoft Edge Add-ons (the same package works in both); also Load unpacked for testing |
-| `packages/atlastools-safari-v0.7.6.zip` | Apple's Safari packager (Xcode or App Store Connect) |
+| `packages/atlastools-chromium-v0.7.7.zip` | Chrome Web Store and Microsoft Edge Add-ons (the same package works in both); also Load unpacked for testing |
+| `packages/atlastools-safari-v0.7.7.zip` | Apple's Safari packager (Xcode or App Store Connect) |
 
 For a teacher's own test on Chrome or Edge: unzip the Chromium package, open `chrome://extensions` (or
 `edge://extensions`), turn on Developer mode, click **Load unpacked** and choose the folder. Students on managed devices
@@ -85,6 +85,8 @@ need it published to a store and installed by their IT team (SCHOOLS.md).
 - 3D columns take the points' shape, as AtlasLab 5.0.0-beta.80 (Columns 0.5). A diamond chosen in 2D was still a cylinder in 3D. Now: circle → cylinder, square → square column, diamond → square column turned 45°, triangle → three-sided spike.
 - The **Add data** button next to the toolbar has its own white card. Before, it had no background and the map showed through.
 - Style cards line up at the top.
+
+**0.7.7:** Show only and Change style show only on layers that are turned on, and whose groups are turned on (Jason: they showed on layers that were off). They appear and go as the layer's tick box changes. A filter already set stays on a layer while it is off. Checked in MapMaker on Plate Tectonics: the buttons hide on Volcanic Eruptions and Plate Boundaries while they are off, and on the grids inside the Latitudes and Longitudes group while the group is off.
 
 **0.7.6:** fixes 0.7.5, where the panel stayed open on the switch but the filter wasn't set in 3D (Jason). Show only looked for the layer's 3D copy through the 3D view, which counts as missing while 2D is on screen, so Done set only the 2D layer. It now finds the other copy in the other map at Done (checked in MapMaker: Biomes' 3D copy is found with 2D on screen and the 3D view not yet ready).
 
@@ -129,10 +131,10 @@ Shown in the About box (Add data panel → About AtlasTools).
 
 | Part | Version |
 |---|---|
-| Extension | 0.7.6 |
+| Extension | 0.7.7 |
 | Add data panel | 0.6.1 |
 | Show only panel (filter) | 2.2 |
-| Places in the app's panels | 4.0 |
+| Places in the app's panels | 4.1 |
 | Spreadsheet layers in 3D | 1.3 |
 | Columns in 3D (as AtlasLab 5.0) | 0.5 |
 | Spreadsheet import (AtlasLab `lib/csv.js`) | 3.8 |

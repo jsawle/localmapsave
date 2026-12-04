@@ -19,7 +19,7 @@ import { DATA_LAYER_PREFIX } from "../vendor/atlaslab/doc.js";
 import { PREVIEW_ID } from "./core.js";
 import { filterable, hasFilter } from "./filter-panel.js";
 
-export const HOOKS_VERSION = "4.0";   // 4.0: Show only and Change style at the end of the layer's own row of tools, after Remove. 3.1: no Add data button by the toolbar (it took space from Atlas, and Add layer → My data (CSV) and dropping a file already add data). 3.0: AtlasTools group in the layer icon row and the toolbar, with words; actions only as a fallback. 2.0: Filter action. 1.0: Save panel, Add layer window, Change style
+export const HOOKS_VERSION = "4.1";   // 4.1: the buttons show only while the layer is turned on. 4.0: Show only and Change style at the end of the layer's own row of tools, after Remove. 3.1: no Add data button by the toolbar (it took space from Atlas, and Add layer → My data (CSV) and dropping a file already add data). 3.0: AtlasTools group in the layer icon row and the toolbar, with words; actions only as a fallback. 2.0: Filter action. 1.0: Save panel, Add layer window, Change style
 
 /** The app's own toolbar, in either of its layouts, or null. */
 export const atlasToolbar = () => document.querySelector("#main-content > .toolbar #MorePanel, #main-content > .toolbar #toolbar-mobile, #main-content > .toolbar");
@@ -127,7 +127,33 @@ function addGroupTo(item, L, h) {
   if (isData(L)) els.push(rowButton("palette", "", rowTip(t("changeStyleTip", { layer: L.title || "" })), () => h.changeStyle(L)));
   item.__atlasEls = els;
   place(item);
+  showWhenOn(item, L);
   return true;
+}
+/**
+ * The buttons show only while the layer is turned on, and any group it is in (HOOKS 4.1, Jason 4 Dec 2026): a layer that
+ * is off has nothing on the map to pick out. A filter already set stays on the layer while it's off.
+ */
+// On, and so is every group it is in (the grids in "Latitudes and Longitudes" are on while the group is off).
+function isOn(L) {
+  for (let x = L; x && x.type !== undefined; x = x.parent) { if (x.visible === false) return false; if (!x.parent || x.parent.type !== "group") break; }
+  return true;
+}
+function showWhenOn(item, L) {
+  const apply = () => {
+    const on = isOn(L);
+    for (const e of item.__atlasEls || []) e.style.display = on ? "" : "none";
+    if (item.__atlasGroup) item.__atlasGroup.style.display = on ? "" : "none";
+  };
+  L.__atlasVis = apply;   // the newest list item for this layer
+  apply();
+  if (L.__atlasVisWatch) return;
+  const run = () => { if (typeof L.__atlasVis === "function") L.__atlasVis(); };
+  const ru = state.sdk && state.sdk.reactiveUtils;
+  try {
+    if (ru) L.__atlasVisWatch = ru.watch(() => isOn(L), run);
+    else if (typeof L.watch === "function") L.__atlasVisWatch = L.watch("visible", run);
+  } catch (e) { /* the buttons stay shown */ }
 }
 // Puts the buttons at the end of the row (or, without a row, in a group under the panel's content).
 function place(item) {
@@ -137,7 +163,7 @@ function place(item) {
     if (els[els.length - 1].parentElement !== row || row.lastElementChild !== els[els.length - 1]) row.append(...els);
     if (item.__atlasGroup) { item.__atlasGroup.remove(); item.__atlasGroup = null; }
   } else if (panel) {
-    if (!item.__atlasGroup) { const { g, row: r } = group(S.toolbarGroup, S.toolbarGroup); item.__atlasGroup = g; r.append(...els.slice(1)); }
+    if (!item.__atlasGroup) { const { g, row: r } = group(S.toolbarGroup, S.toolbarGroup); item.__atlasGroup = g; r.append(...els.slice(1)); if (typeof item.layer?.__atlasVis === "function") item.layer.__atlasVis(); }
     if (!panel.contains(item.__atlasGroup)) panel.appendChild(item.__atlasGroup);
   }
 }
