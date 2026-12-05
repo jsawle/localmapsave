@@ -17,6 +17,7 @@ export const S = {
   tooBig: "That file is too big. Files can be up to 10 MB.",
   notReady: "The map is still loading. Try again in a moment.",
   unsupported: "This version of the app isn't supported by AtlasTools yet, so its buttons are turned off.",
+  slowStart: "AtlasTools couldn't start because the map's tools took too long to load. Reload the page to try again.",
   excel: "That's an Excel or spreadsheet file. Save it (or download it) as CSV, then add that file.",
   notCsv: "Add data takes a CSV file.",
   staysHere: "Your file is read on this device. Nothing is uploaded unless you save the map.",

@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "AtlasTools (pilot)",
   "short_name": "AtlasTools",
-  "version": "0.7.8",
+  "version": "0.7.9",
   "description": "Experimental pilot: add CSV data to ArcGIS Atlas apps, style it and filter the map. Collects nothing. Not an official Esri product.",
   "content_scripts": [
     {

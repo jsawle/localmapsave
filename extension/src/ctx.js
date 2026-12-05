@@ -49,21 +49,35 @@ export function twinOf(l) {
   return t && t !== l && t.type === l.type && "definitionExpression" in t ? t : null;
 }
 export const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-export function loadSdk() {
+/**
+ * MapMaker's mapping modules (WebMap, reactiveUtils), through its module loader. 0.7.9: the loader may appear after the page
+ * has loaded and the modules may take a while on a slow connection or during a sign-in, so it waits for the loader (up to a
+ * minute) and tries the modules three times (30 seconds each) before giving up. The error says why, for the Errors page.
+ */
+export async function loadSdk() {
+  for (let i = 0; i < 240 && typeof window.require !== "function"; i++) await sleep(250);
+  if (typeof window.require !== "function") throw new Error("no module loader after 60 s");
+  let last = null;
+  for (let attempt = 1; attempt <= 3; attempt++) {
+    try { return await requireSdk(30000); } catch (e) { last = e; if (/missing/.test(e.message)) break; }
+  }
+  throw last;
+}
+function requireSdk(ms) {
   return new Promise((ok, fail) => {
-    if (typeof window.require !== "function") { fail(new Error("MapMaker has no module loader")); return; }
-    const timer = setTimeout(() => fail(new Error("module loader timed out")), 10000);
+    const timer = setTimeout(() => fail(new Error("modules took over " + ms / 1000 + " s")), ms);
     try {
       window.require(["esri/WebMap", "esri/core/reactiveUtils"], (WebMap, reactiveUtils) => {
         clearTimeout(timer);
         if (!WebMap || !reactiveUtils || typeof WebMap.fromJSON !== "function") fail(new Error("a module is missing"));
         else ok({ WebMap, reactiveUtils });
-      });
+      }, (err) => { clearTimeout(timer); fail(new Error("module error: " + (err && err.message || err))); });
     } catch (e) { clearTimeout(timer); fail(e); }
   });
 }
+// 0.7.9: no time limit by default. A map can wait on a sign-in or a slow connection; AtlasTools starts when it is ready.
 export async function waitForView(timeoutMs) {
-  const end = Date.now() + (timeoutMs || 60000);
+  const end = timeoutMs ? Date.now() + timeoutMs : Infinity;
   while (Date.now() < end) {
     const el = mapEl(); const v = el && el.view;
     if (v && v.ready && v.map) { try { await v.map.load(); } catch (e) { /* MapMaker shows its own error */ } return v; }

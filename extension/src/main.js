@@ -97,10 +97,10 @@ import { startSceneSync, COLUMNS_VERSION } from "./scene-sync.js";
     for (const el of [$(".toast"), $(".alert")]) { el.style.top = "auto"; el.style.bottom = Math.max(8, window.innerHeight - b.bottom + 12) + "px"; el.style.left = (b.left + b.width / 2) + "px"; }
     if (!bar.hidden) { bar.style.left = (b.left + 56) + "px"; bar.style.top = (b.top + 10) + "px"; }
   }
-  function disable(msg) {
+  function disable(msg, why) {
     state.disabled = true;
     for (const b of bar.querySelectorAll("button")) { b.disabled = true; b.title = msg; }
-    console.warn("[AtlasTools]", msg);
+    console.warn("[AtlasTools]", msg, why ? "(" + why + ")" : "");
   }
 
   // ---------------------------------------------------------------- drag and drop a CSV file; leaving the page
@@ -124,9 +124,14 @@ import { startSceneSync, COLUMNS_VERSION } from "./scene-sync.js";
   async function start() {
     document.body.appendChild(host);
     window.addEventListener("resize", place);
-    try { state.sdk = await loadSdk(); } catch (e) { disable(S.unsupported); bar.hidden = false; place(); toast(S.unsupported, true); return; }
-    const v = await waitForView();
-    if (!v) { disable(S.unsupported); bar.hidden = false; place(); return; }
+    // 0.7.9: patient start. Before, AtlasTools gave up after 10 s for the modules or 60 s for the map and said the app
+    // wasn't supported, which a slow load or a sign-in could cause (Jason's Errors page, 5 Dec 2026). Now only modules
+    // that really are missing turn it off, and the reason goes to the console.
+    try { state.sdk = await loadSdk(); } catch (e) {
+      const missing = /missing|no module loader/.test(e && e.message);
+      disable(missing ? S.unsupported : S.slowStart, e && e.message); bar.hidden = false; place(); toast(missing ? S.unsupported : S.slowStart, true); return;
+    }
+    await waitForView();
     // Inside MapMaker's own panels when its toolbar is there; a small toolbar of the extension's own otherwise.
     for (let i = 0; i < 20 && !atlasToolbar(); i++) await sleep(250);
     if (atlasToolbar()) startHooks({ addCsv: chooseCsv, changeStyle: editLayer, filter: filterLayer });
