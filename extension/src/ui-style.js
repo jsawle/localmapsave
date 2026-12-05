@@ -123,7 +123,12 @@ details.more > summary { cursor: pointer; font-weight: 600; font-size: 14px; min
 .fp-said strong { display: block; font-weight: 600; }
 .fp-row { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
 .fp-lead { margin: 2px 0 6px; font-size: 15px; font-weight: 600; }
-.fp-cond select, .fp-cond input[type=text], .fp-cond input[type=number] { margin-bottom: 8px; }
+.fp-cond select, .fp-cond input[type=text], .fp-cond input[type=number] { margin-bottom: 8px; max-width: 100%; }
+/* 2.3: a fieldset is as wide as its widest select (a long field name or value), which pushed the rule wider than the panel;
+   now the rule keeps to the panel's width, the field list fills it, and a word value gets its own full-width line */
+.fp-cond, .fp-vals { min-width: 0; }
+.fp-cond select[data-part=field], .fp-cond input[type=text] { display: block; width: 100%; box-sizing: border-box; }
+.fp-body, .p-body { overflow-x: hidden; }
 .fp-rm { border-color: #8f8f8f; }
 .fp-between { display: flex; align-items: flex-end; gap: 8px; }
 .fp-between label { flex: 1; }

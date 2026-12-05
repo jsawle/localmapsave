@@ -19,7 +19,7 @@ import { S, t } from "./strings.js";
 import { root, toast, activeView, twinOf, mapBox, registerPanel, closeOtherPanels, state } from "./ctx.js";
 import { PREVIEW_ID, FEW_VALUES, geometryNoun, legendField, isCodeLike } from "./core.js";
 
-export const FILTER_PANEL_VERSION = "2.2";   // 2.2: the other view's copy is found at Done, also while that view is hidden (2.1 missed it, so a 2D filter wasn't in 3D). 2.1: a filter shows in 2D and 3D, on the app's own layers too; the panel stays open when switching. 2.0: "Show only": rules read as a sentence, legend field first, tick boxes for few values, no chart for codes, counts with a noun, Done keeps. 1.1: 3D. 1.0: AtlasLab 5.0's plain panel
+export const FILTER_PANEL_VERSION = "2.3";   // 2.3: the rules keep to the panel's width (a long field name made it scroll sideways). 2.2: the other view's copy is found at Done, also while that view is hidden (2.1 missed it, so a 2D filter wasn't in 3D). 2.1: a filter shows in 2D and 3D, on the app's own layers too; the panel stays open when switching. 2.0: "Show only": rules read as a sentence, legend field first, tick boxes for few values, no chart for codes, counts with a noun, Done keeps. 1.1: 3D. 1.0: AtlasLab 5.0's plain panel
 export { ATLAS_FILTER_VERSION };
 const FILTER_TYPES = new Set(["feature", "csv", "geojson", "ogc-feature", "wfs"]);
 const BINS = 20;
