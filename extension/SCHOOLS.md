@@ -1,6 +1,6 @@
 # AtlasTools (pilot): a guide for school IT teams
 
-This guide is for reviewing the extension and installing it for a pilot class. Version 0.7.7.
+This guide is for reviewing the extension and installing it for a pilot class. Version 0.7.8.
 
 ## What it does
 
